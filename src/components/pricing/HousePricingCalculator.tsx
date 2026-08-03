@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 export const HousePricingCalculator: React.FC = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
+  const [mobilePlanType, setMobilePlanType] = useState<'standard' | 'premium'>('premium');
 
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
 
@@ -23,7 +24,7 @@ export const HousePricingCalculator: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Category Pills Bar */}
       <div
         style={{
@@ -66,20 +67,74 @@ export const HousePricingCalculator: React.FC = () => {
       </div>
 
       {/* Selected Category Header Info */}
-      <div style={{ textAlign: 'center', margin: '4px 0 8px 0' }}>
+      <div style={{ textAlign: 'center', margin: '0' }}>
         <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1C2677', margin: 0 }}>
           {activeCategoryData.label} House Cleaning Plans
         </h3>
-        <p style={{ color: '#64748B', fontSize: '0.9rem', margin: '4px 0 0 0' }}>
+        <p style={{ color: '#64748B', fontSize: '0.875rem', margin: '4px 0 0 0' }}>
           {activeCategoryData.description} ({activeCategoryData.sqftRange})
         </p>
       </div>
 
-      {/* Side-by-side Standard vs Premium Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
+      {/* MOBILE ONLY: SMART PLAN SWITCHER BAR (Standard vs Premium) */}
+      <div className="mobile-plan-switcher" style={{ display: 'none' }}>
+        <div style={{
+          display: 'flex',
+          gap: '4px',
+          background: '#F1F5F9',
+          padding: '4px',
+          borderRadius: '14px',
+          border: '1px solid #E2E8F0'
+        }}>
+          <button
+            onClick={() => setMobilePlanType('standard')}
+            style={{
+              flex: 1,
+              padding: '10px 6px',
+              borderRadius: '10px',
+              border: 'none',
+              background: mobilePlanType === 'standard' ? '#FFFFFF' : 'transparent',
+              color: mobilePlanType === 'standard' ? '#1C2677' : '#64748B',
+              fontWeight: mobilePlanType === 'standard' ? 800 : 600,
+              fontSize: '0.825rem',
+              cursor: 'pointer',
+              boxShadow: mobilePlanType === 'standard' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.2s',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            Standard ({activeCategoryData.standard.priceDisplay})
+          </button>
+          <button
+            onClick={() => setMobilePlanType('premium')}
+            style={{
+              flex: 1,
+              padding: '10px 6px',
+              borderRadius: '10px',
+              border: 'none',
+              background: mobilePlanType === 'premium' ? '#FFFFFF' : 'transparent',
+              color: mobilePlanType === 'premium' ? '#1C2677' : '#64748B',
+              fontWeight: mobilePlanType === 'premium' ? 800 : 600,
+              fontSize: '0.825rem',
+              cursor: 'pointer',
+              boxShadow: mobilePlanType === 'premium' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
+              transition: 'all 0.2s',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            ★ Premium ({activeCategoryData.premium.priceDisplay})
+          </button>
+        </div>
+      </div>
+
+      {/* Plans Container (Desktop side-by-side, Mobile single active card) */}
+      <div className="plans-grid">
         
         {/* Standard Plan Card */}
-        <div className="glass-card calculator-card" style={{ padding: '24px', borderRadius: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div
+          className={`glass-card calculator-card standard-card ${mobilePlanType === 'standard' ? 'mobile-active' : 'mobile-hidden'}`}
+          style={{ padding: '24px', borderRadius: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+        >
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <span className="badge-secondary" style={{ fontSize: '0.7rem' }}>STANDARD PLAN</span>
@@ -169,11 +224,19 @@ export const HousePricingCalculator: React.FC = () => {
           >
             Select Standard Plan <ArrowRight size={16} />
           </button>
+
+          <button
+            onClick={() => setMobilePlanType('premium')}
+            className="mobile-switch-plan-btn"
+            style={{ display: 'none', width: '100%', textAlign: 'center', background: 'none', border: 'none', color: '#29C3BE', fontWeight: 700, fontSize: '0.8rem', marginTop: '10px', cursor: 'pointer' }}
+          >
+            ⚡ Switch to Premium Plan ({activeCategoryData.premium.priceDisplay}) →
+          </button>
         </div>
 
         {/* Premium Plan Card (Highlighted) */}
         <div
-          className="glass-card calculator-card"
+          className={`glass-card calculator-card premium-card ${mobilePlanType === 'premium' ? 'mobile-active' : 'mobile-hidden'}`}
           style={{
             padding: '24px',
             display: 'flex',
@@ -275,13 +338,45 @@ export const HousePricingCalculator: React.FC = () => {
           >
             Select Premium Plan <ArrowRight size={16} />
           </button>
+
+          <button
+            onClick={() => setMobilePlanType('standard')}
+            className="mobile-switch-plan-btn"
+            style={{ display: 'none', width: '100%', textAlign: 'center', background: 'none', border: 'none', color: '#64748B', fontWeight: 700, fontSize: '0.8rem', marginTop: '10px', cursor: 'pointer' }}
+          >
+            ← Switch to Standard Plan ({activeCategoryData.standard.priceDisplay})
+          </button>
         </div>
 
       </div>
 
       <style>{`
+        .plans-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 24px;
+        }
+
         .category-scroll-bar::-webkit-scrollbar {
           display: none;
+        }
+
+        @media (max-width: 768px) {
+          .mobile-plan-switcher {
+            display: block !important;
+          }
+          .mobile-switch-plan-btn {
+            display: block !important;
+          }
+          .plans-grid {
+            display: block !important;
+          }
+          .mobile-hidden {
+            display: none !important;
+          }
+          .mobile-active {
+            display: flex !important;
+          }
         }
       `}</style>
     </div>
