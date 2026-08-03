@@ -1,0 +1,372 @@
+import React, { useState } from 'react';
+import {
+  Scale,
+  Truck,
+  Zap,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  MapPin
+} from 'lucide-react';
+import { calculateLaundryPrice } from '../../data/pricing';
+import type { LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
+import { useNavigate } from 'react-router-dom';
+
+const SERVICEABLE_LOCATIONS = [
+  { id: 'Kakkanad', name: 'Kakkanad', zone: 'SmartCity & Infopark' },
+  { id: 'Edappally', name: 'Edappally', zone: 'Lulu Mall Belt' },
+  { id: 'Kalamassery', name: 'Kalamassery', zone: 'CUSAT Zone' },
+  { id: 'Marine Drive & MG Road', name: 'Marine Drive & MG Road', zone: 'Ernakulam Central' },
+  { id: 'Vytila & Thripunithura', name: 'Vytila & Thripunithura', zone: 'Mobility Hub' },
+  { id: 'Aluva & Angamaly', name: 'Aluva & Angamaly', zone: 'Airport Highway' }
+];
+
+export const LaundryCalculator: React.FC = () => {
+  const navigate = useNavigate();
+  const [weightKg, setWeightKg] = useState<number>(5);
+  const [pkg, setPkg] = useState<LaundryPackageKey>('wash-iron');
+  const [speed, setSpeed] = useState<LaundrySpeedKey>('normal');
+  const [quality, setQuality] = useState<LaundryQualityKey>('premium');
+  const [location, setLocation] = useState<string>('Kakkanad');
+
+  const calculation = calculateLaundryPrice(weightKg, pkg, speed, quality);
+
+  const handleBookNow = () => {
+    navigate(`/book?service=laundry&weight=${weightKg}&pkg=${pkg}&speed=${speed}&quality=${quality}&location=${encodeURIComponent(location)}&step=4`);
+  };
+
+  return (
+    <div className="glass-card" style={{ padding: '32px', borderRadius: '24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+        <div style={{
+          width: '44px',
+          height: '44px',
+          borderRadius: '14px',
+          background: 'rgba(245, 158, 11, 0.15)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#F59E0B'
+        }}>
+          <Scale size={24} />
+        </div>
+        <div>
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#1B2236' }}>
+            Interactive Laundry Price Estimator
+          </h3>
+          <p style={{ fontSize: '0.875rem', color: '#64748B', margin: 0 }}>
+            Adjust weight, package type, delivery speed, fabric care tier, and location for instant quote.
+          </p>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '32px' }} className="laundry-calc-grid">
+        {/* Left Column: Interactive Inputs */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+
+          {/* 1. Weight Selection */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Scale size={18} style={{ color: '#29C3BE' }} /> Total Weight (Kg)
+              </label>
+              <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#29C3BE' }}>
+                {weightKg} Kg
+              </span>
+            </div>
+
+            <input
+              type="range"
+              min={1}
+              max={20}
+              step={1}
+              value={weightKg}
+              onChange={(e) => setWeightKg(Number(e.target.value))}
+              style={{
+                width: '100%',
+                accentColor: '#29C3BE',
+                height: '8px',
+                borderRadius: '4px',
+                cursor: 'pointer'
+              }}
+            />
+
+            {/* Quick Weight Buttons */}
+            <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
+              {[1, 2, 3, 5, 10, 15, 20].map((w) => (
+                <button
+                  key={w}
+                  onClick={() => setWeightKg(w)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    background: weightKg === w ? '#1C2677' : '#F1F5F9',
+                    color: weightKg === w ? '#FFFFFF' : '#475569',
+                    border: 'none',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  {w} kg {w === 2 && '🌟 Free Delivery'}
+                </button>
+              ))}
+            </div>
+
+            {/* Pickup Fee Indicator Badge */}
+            <div style={{
+              marginTop: '12px',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              background: calculation.isPickupFree ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
+              border: `1px solid ${calculation.isPickupFree ? '#10B981' : '#F59E0B'}`,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              color: calculation.isPickupFree ? '#065F46' : '#92400E'
+            }}>
+              <Truck size={18} />
+              {calculation.isPickupFree ? (
+                <span>🎉 <strong>FREE Pickup & Doorstep Delivery</strong> on above 2kg</span>
+              ) : (
+                <span>⚠️ Order under 2kg applies ₹80 Pickup & Delivery charge. Add {2 - weightKg}kg for FREE delivery!</span>
+              )}
+            </div>
+          </div>
+
+          {/* 2. Location Selection */}
+          <div>
+            <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
+              <MapPin size={18} style={{ color: '#29C3BE' }} /> Select Pickup & Delivery Location
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+              {SERVICEABLE_LOCATIONS.map((loc) => {
+                const isSelected = location.toLowerCase().includes(loc.id.toLowerCase()) || loc.id.toLowerCase().includes(location.toLowerCase());
+                return (
+                  <button
+                    key={loc.id}
+                    onClick={() => setLocation(loc.name)}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: '12px',
+                      textAlign: 'left',
+                      background: isSelected ? 'rgba(41, 195, 190, 0.12)' : '#F8FAFC',
+                      border: `2px solid ${isSelected ? '#29C3BE' : '#E2E8F0'}`,
+                      cursor: 'pointer',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: '0.85rem', color: isSelected ? '#1C2677' : '#1B2236' }}>
+                      {loc.name}
+                    </div>
+                    <div style={{ fontSize: '0.725rem', color: '#64748B' }}>{loc.zone}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 3. Package Selection */}
+          <div>
+            <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'block', marginBottom: '10px' }}>
+              Select Service Package
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              {[
+                { id: 'laundry-only', label: 'Laundry Only', desc: 'Wash & Tumble Dry' },
+                { id: 'wash-iron', label: 'Wash + Iron', desc: 'Wash, Dry & Steam Press' },
+                { id: 'iron-only', label: 'Iron Only', desc: 'Crisp Steam Pressing' },
+                { id: 'dry-cleaning', label: 'Dry Cleaning', desc: 'Solvent Dry Wash & Press' }
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setPkg(item.id as LaundryPackageKey)}
+                  style={{
+                    padding: '12px',
+                    borderRadius: '14px',
+                    textAlign: 'left',
+                    background: pkg === item.id ? 'rgba(41, 195, 190, 0.12)' : '#F8FAFC',
+                    border: `2px solid ${pkg === item.id ? '#29C3BE' : '#E2E8F0'}`,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: pkg === item.id ? '#1C2677' : '#1B2236' }}>
+                    {item.label}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: '#64748B' }}>{item.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Delivery Speed */}
+          <div>
+            <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'block', marginBottom: '10px' }}>
+              Delivery Speed
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <button
+                onClick={() => setSpeed('normal')}
+                style={{
+                  padding: '12px',
+                  borderRadius: '14px',
+                  textAlign: 'left',
+                  background: speed === 'normal' ? 'rgba(28, 38, 119, 0.08)' : '#F8FAFC',
+                  border: `2px solid ${speed === 'normal' ? '#1C2677' : '#E2E8F0'}`,
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1C2677' }}>Standard (2 Days)</div>
+                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Included Free</div>
+              </button>
+
+              <button
+                onClick={() => setSpeed('express')}
+                style={{
+                  padding: '12px',
+                  borderRadius: '14px',
+                  textAlign: 'left',
+                  background: speed === 'express' ? 'rgba(245, 158, 11, 0.12)' : '#F8FAFC',
+                  border: `2px solid ${speed === 'express' ? '#F59E0B' : '#E2E8F0'}`,
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#B45309', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Zap size={16} /> Express (Same Day)
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#64748B' }}>+₹199 Rush Dispatch</div>
+              </button>
+            </div>
+          </div>
+
+          {/* 5. Quality Package Tier */}
+          <div>
+            <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'block', marginBottom: '10px' }}>
+              Detergent & Care Quality
+            </label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <button
+                onClick={() => setQuality('standard')}
+                style={{
+                  padding: '14px',
+                  borderRadius: '14px',
+                  textAlign: 'left',
+                  background: quality === 'standard' ? '#F1F5F9' : '#F8FAFC',
+                  border: `2px solid ${quality === 'standard' ? '#64748B' : '#E2E8F0'}`,
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1B2236' }}>Standard Care</div>
+                <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '4px' }}>
+                  Regular detergent, commercial machine wash
+                </div>
+              </button>
+
+              <button
+                onClick={() => setQuality('premium')}
+                style={{
+                  padding: '14px',
+                  borderRadius: '14px',
+                  textAlign: 'left',
+                  background: quality === 'premium' ? 'rgba(41, 195, 190, 0.12)' : '#F8FAFC',
+                  border: `2px solid ${quality === 'premium' ? '#29C3BE' : '#E2E8F0'}`,
+                  cursor: 'pointer'
+                }}
+              >
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#1C2677', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Sparkles size={16} style={{ color: '#29C3BE' }} /> Premium Luxury Care
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '4px' }}>
+                  Imported liquid, fabric conditioner, luxury fragrance (+₹35/kg)
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Dynamic Invoice Summary */}
+        <div style={{
+          background: 'linear-gradient(180deg, #1C2677 0%, #151D5C 100%)',
+          borderRadius: '20px',
+          padding: '24px',
+          color: '#FFFFFF',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          boxShadow: '0 12px 30px rgba(28, 38, 119, 0.25)'
+        }}>
+          <div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#29C3BE', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '8px' }}>
+              Estimated Price Breakdown
+            </div>
+            <h4 style={{ fontSize: '1.4rem', fontWeight: 800, margin: 0, marginBottom: '20px', color: '#FFFFFF' }}>
+              Laundry Order Summary
+            </h4>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.9rem', color: '#CBD5E1', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Location:</span>
+                <span style={{ fontWeight: 600, color: '#29C3BE' }}>{location}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Weight ({weightKg} kg):</span>
+                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>₹{calculation.subtotal}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Quality Tier ({quality}):</span>
+                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>+₹{calculation.qualityExtra}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Delivery Speed ({speed}):</span>
+                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>+₹{calculation.speedExtra}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Pickup & Delivery:</span>
+                <span style={{ fontWeight: 600, color: calculation.isPickupFree ? '#10B981' : '#FFFFFF' }}>
+                  {calculation.isPickupFree ? 'FREE' : `₹${calculation.pickupFee}`}
+                </span>
+              </div>
+
+              <hr style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.15)', margin: '8px 0' }} />
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#FFFFFF' }}>Estimated Total:</span>
+                <span style={{ fontSize: '1.75rem', fontWeight: 800, color: '#29C3BE' }}>
+                  ₹{calculation.total}
+                </span>
+              </div>
+            </div>
+
+            <div style={{
+              background: 'rgba(255, 255, 255, 0.08)',
+              borderRadius: '12px',
+              padding: '12px',
+              fontSize: '0.8rem',
+              color: '#94A3B8',
+              lineHeight: 1.4,
+              marginBottom: '20px'
+            }}>
+              <ShieldCheck size={16} style={{ color: '#29C3BE', display: 'inline', marginRight: '4px' }} />
+              Fully refundable booking deposit of ₹299 applies at checkout, adjustable against your final bill.
+            </div>
+          </div>
+
+          <button onClick={handleBookNow} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px' }}>
+            Book Laundry Service <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 850px) {
+          .laundry-calc-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
