@@ -6,21 +6,32 @@ import {
   Sparkles,
   CheckCircle2,
   XCircle,
-  ArrowRight
+  ArrowRight,
+  MapPin
 } from 'lucide-react';
 import { HOUSE_CATEGORIES } from '../../data/categories';
 import type { HouseCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
 
+const SERVICEABLE_LOCATIONS = [
+  { id: 'Kakkanad', name: 'Kakkanad' },
+  { id: 'Edappally', name: 'Edappally' },
+  { id: 'Kalamassery', name: 'Kalamassery' },
+  { id: 'Marine Drive & MG Road', name: 'Marine Drive & MG Road' },
+  { id: 'Vytila & Thripunithura', name: 'Vytila & Thripunithura' },
+  { id: 'Aluva & Angamaly', name: 'Aluva & Angamaly' }
+];
+
 export const HousePricingCalculator: React.FC = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
   const [mobilePlanType, setMobilePlanType] = useState<'standard' | 'premium'>('premium');
+  const [location, setLocation] = useState<string>('Kakkanad');
 
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
 
   const handleSelectPlan = (planType: 'standard' | 'premium') => {
-    navigate(`/book?service=house-cleaning&category=${selectedCategory}&plan=${planType}`);
+    navigate(`/book?service=house-cleaning&category=${selectedCategory}&plan=${planType}&location=${encodeURIComponent(location)}&step=4`);
   };
 
   return (
@@ -64,6 +75,45 @@ export const HousePricingCalculator: React.FC = () => {
             {cat.label}
           </button>
         ))}
+      </div>
+
+      {/* Location Selector Bar */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        background: '#F8FAFC',
+        padding: '10px 16px',
+        borderRadius: '14px',
+        border: '1px solid #E2E8F0',
+        flexWrap: 'wrap',
+        gap: '8px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700, color: '#1C2677' }}>
+          <MapPin size={16} style={{ color: '#29C3BE' }} />
+          <span>Service Location in Kochi:</span>
+        </div>
+        <select
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          style={{
+            padding: '6px 12px',
+            borderRadius: '10px',
+            border: '1px solid #CBD5E1',
+            background: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: '0.825rem',
+            color: '#1C2677',
+            cursor: 'pointer',
+            outline: 'none'
+          }}
+        >
+          {SERVICEABLE_LOCATIONS.map((loc) => (
+            <option key={loc.id} value={loc.id}>
+              📍 {loc.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Selected Category Header Info */}

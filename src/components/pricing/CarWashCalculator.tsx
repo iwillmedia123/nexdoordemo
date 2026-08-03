@@ -3,26 +3,37 @@ import {
   Car,
   CheckCircle2,
   Clock,
-  ArrowRight
+  ArrowRight,
+  MapPin
 } from 'lucide-react';
 import { VEHICLE_CATEGORIES } from '../../data/categories';
 import type { VehicleCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
 
+const SERVICEABLE_LOCATIONS = [
+  { id: 'Kakkanad', name: 'Kakkanad' },
+  { id: 'Edappally', name: 'Edappally' },
+  { id: 'Kalamassery', name: 'Kalamassery' },
+  { id: 'Marine Drive & MG Road', name: 'Marine Drive & MG Road' },
+  { id: 'Vytila & Thripunithura', name: 'Vytila & Thripunithura' },
+  { id: 'Aluva & Angamaly', name: 'Aluva & Angamaly' }
+];
+
 export const CarWashCalculator: React.FC = () => {
   const navigate = useNavigate();
   const [selectedVehicle, setSelectedVehicle] = useState<VehicleCategoryKey>('sedan');
   const [selectedPkgKey, setSelectedPkgKey] = useState<'basic' | 'premium' | 'interior' | 'complete'>('premium');
+  const [location, setLocation] = useState<string>('Kakkanad');
 
   const activeVehicle = VEHICLE_CATEGORIES.find((v) => v.id === selectedVehicle) || VEHICLE_CATEGORIES[1];
   const activePackage = activeVehicle.packages[selectedPkgKey];
 
   const handleBookCarService = () => {
-    navigate(`/book?service=car-wash&vehicle=${selectedVehicle}&package=${selectedPkgKey}`);
+    navigate(`/book?service=car-wash&vehicle=${selectedVehicle}&package=${selectedPkgKey}&location=${encodeURIComponent(location)}&step=4`);
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Vehicle Category Selector Bar */}
       <div
         style={{
@@ -67,7 +78,46 @@ export const CarWashCalculator: React.FC = () => {
         ))}
       </div>
 
-      <div style={{ textAlign: 'center', margin: '4px 0 8px 0' }}>
+      {/* Location Selector Bar */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        background: '#F8FAFC',
+        padding: '10px 16px',
+        borderRadius: '14px',
+        border: '1px solid #E2E8F0',
+        flexWrap: 'wrap',
+        gap: '8px'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700, color: '#1C2677' }}>
+          <MapPin size={16} style={{ color: '#29C3BE' }} />
+          <span>Service Location in Kochi:</span>
+        </div>
+        <select
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          style={{
+            padding: '6px 12px',
+            borderRadius: '10px',
+            border: '1px solid #CBD5E1',
+            background: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: '0.825rem',
+            color: '#1C2677',
+            cursor: 'pointer',
+            outline: 'none'
+          }}
+        >
+          {SERVICEABLE_LOCATIONS.map((loc) => (
+            <option key={loc.id} value={loc.id}>
+              📍 {loc.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div style={{ textAlign: 'center', margin: '0' }}>
         <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1C2677', margin: 0 }}>
           {activeVehicle.label} Car Wash & Detailing
         </h3>
