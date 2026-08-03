@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
   Home as HomeIcon,
@@ -23,13 +23,14 @@ import { TextEffect } from '../components/core/text-effect';
 
 export const Home: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<string | null>(FAQS[0].id);
+  const [activeServiceTab, setActiveServiceTab] = useState<'house' | 'car' | 'laundry'>('house');
 
   return (
     <div>
-      {/* 0. NEW: SCROLL-DRIVEN ROOM CLEANING TRANSFORMATION HERO */}
+      {/* 0. SCROLL-DRIVEN ROOM CLEANING TRANSFORMATION HERO */}
       <ScrollTransformationHero />
 
-      {/* 1. ORIGINAL HERO SECTION (PRESERVED) */}
+      {/* 1. ORIGINAL HERO SECTION */}
       <section style={{
         position: 'relative',
         paddingTop: '60px',
@@ -150,7 +151,201 @@ export const Home: React.FC = () => {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
+          {/* MOBILE ONLY: TABBED SERVICE SWITCHER (Matching 2nd Mock Screenshot) */}
+          <div className="mobile-services-tabs" style={{ display: 'none', flexDirection: 'column', gap: '20px' }}>
+            {/* Tab Navigation Header */}
+            <div style={{
+              display: 'flex',
+              gap: '6px',
+              background: '#F1F5F9',
+              padding: '6px',
+              borderRadius: '16px',
+              border: '1px solid #E2E8F0'
+            }}>
+              <button
+                onClick={() => setActiveServiceTab('house')}
+                style={{
+                  flex: 1,
+                  padding: '12px 8px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  background: activeServiceTab === 'house' ? '#FFFFFF' : 'transparent',
+                  color: activeServiceTab === 'house' ? '#1C2677' : '#64748B',
+                  fontWeight: activeServiceTab === 'house' ? 800 : 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  boxShadow: activeServiceTab === 'house' ? '0 4px 12px rgba(0,0,0,0.06)' : 'none',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <HomeIcon size={16} style={{ color: activeServiceTab === 'house' ? '#29C3BE' : '#64748B' }} />
+                <span>House</span>
+              </button>
+
+              <button
+                onClick={() => setActiveServiceTab('car')}
+                style={{
+                  flex: 1,
+                  padding: '12px 8px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  background: activeServiceTab === 'car' ? '#FFFFFF' : 'transparent',
+                  color: activeServiceTab === 'car' ? '#1C2677' : '#64748B',
+                  fontWeight: activeServiceTab === 'car' ? 800 : 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  boxShadow: activeServiceTab === 'car' ? '0 4px 12px rgba(0,0,0,0.06)' : 'none',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <Car size={16} style={{ color: activeServiceTab === 'car' ? '#1C2677' : '#64748B' }} />
+                <span>Car Wash</span>
+              </button>
+
+              <button
+                onClick={() => setActiveServiceTab('laundry')}
+                style={{
+                  flex: 1,
+                  padding: '12px 8px',
+                  borderRadius: '12px',
+                  border: 'none',
+                  background: activeServiceTab === 'laundry' ? '#FFFFFF' : 'transparent',
+                  color: activeServiceTab === 'laundry' ? '#1C2677' : '#64748B',
+                  fontWeight: activeServiceTab === 'laundry' ? 800 : 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  boxShadow: activeServiceTab === 'laundry' ? '0 4px 12px rgba(0,0,0,0.06)' : 'none',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <Shirt size={16} style={{ color: activeServiceTab === 'laundry' ? '#F59E0B' : '#64748B' }} />
+                <span>Laundry</span>
+              </button>
+            </div>
+
+            {/* Active Card Body */}
+            <AnimatePresence mode="wait">
+              {activeServiceTab === 'house' && (
+                <motion.div
+                  key="house"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.25 }}
+                  className="glass-card"
+                  style={{ padding: '24px', borderRadius: '20px' }}
+                >
+                  <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'rgba(41, 195, 190, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#29C3BE', marginBottom: '16px' }}>
+                    <HomeIcon size={26} />
+                  </div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#29C3BE', letterSpacing: '0.05em' }}>SERVICE 01</div>
+                  <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1C2677', marginBottom: '8px' }}>
+                    House Cleaning
+                  </h3>
+                  <p style={{ color: '#64748B', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '16px' }}>
+                    Comprehensive deep cleaning from 1 BHK compact flats to multi-floor luxury villas with single-disc floor scrubbers & steam.
+                  </p>
+                  <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', marginBottom: '20px' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1C2677', marginBottom: '6px' }}>Category Tiers & Demo Rates:</div>
+                    <div style={{ fontSize: '0.8rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div>• 1 BHK: Standard ₹1,499 | Premium ₹2,499</div>
+                      <div>• 2 BHK: Standard ₹1,999 | Premium ₹3,299</div>
+                      <div>• 3 BHK: Standard ₹2,799 | Premium ₹4,499</div>
+                      <div>• Villa / Custom: Custom Quote</div>
+                    </div>
+                  </div>
+                  <Link to="/services/house-cleaning" className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '12px' }}>
+                    Explore House Cleaning <ArrowRight size={16} />
+                  </Link>
+                </motion.div>
+              )}
+
+              {activeServiceTab === 'car' && (
+                <motion.div
+                  key="car"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.25 }}
+                  className="glass-card"
+                  style={{ padding: '24px', borderRadius: '20px' }}
+                >
+                  <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'rgba(28, 38, 119, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1C2677', marginBottom: '16px' }}>
+                    <Car size={26} />
+                  </div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1C2677', letterSpacing: '0.05em' }}>SERVICE 02</div>
+                  <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1C2677', marginBottom: '8px' }}>
+                    Car Wash & Detailing
+                  </h3>
+                  <p style={{ color: '#64748B', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '16px' }}>
+                    Doorstep mobile detailing for Hatchback, Sedan, SUV, Luxury SUV & Premium sports cars. Clay bar & ceramic polish available.
+                  </p>
+                  <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', marginBottom: '20px' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1C2677', marginBottom: '6px' }}>4 Service Packages:</div>
+                    <div style={{ fontSize: '0.8rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div>• Basic Wash (From ₹399)</div>
+                      <div>• Premium Wash (From ₹699)</div>
+                      <div>• Interior Detailing (From ₹1,199)</div>
+                      <div>• Complete 360° Spa (From ₹1,999)</div>
+                    </div>
+                  </div>
+                  <Link to="/services/car-wash" className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '12px' }}>
+                    Explore Car Detailing <ArrowRight size={16} />
+                  </Link>
+                </motion.div>
+              )}
+
+              {activeServiceTab === 'laundry' && (
+                <motion.div
+                  key="laundry"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ duration: 0.25 }}
+                  className="glass-card"
+                  style={{ padding: '24px', borderRadius: '20px' }}
+                >
+                  <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'rgba(245, 158, 11, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B', marginBottom: '16px' }}>
+                    <Shirt size={26} />
+                  </div>
+                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#F59E0B', letterSpacing: '0.05em' }}>SERVICE 03</div>
+                  <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#1C2677', marginBottom: '8px' }}>
+                    Laundry & Garment Care
+                  </h3>
+                  <p style={{ color: '#64748B', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '16px' }}>
+                    Weight-based laundry starting from 1kg to 20kg loads. FREE pickup & delivery on orders 2kg or more!
+                  </p>
+                  <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', marginBottom: '20px' }}>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1C2677', marginBottom: '6px' }}>Pickup Rules & Quality:</div>
+                    <div style={{ fontSize: '0.8rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div>• &lt; 2kg: ₹80 Pickup Charge</div>
+                      <div>• ≥ 2kg: FREE Pickup & Delivery</div>
+                      <div>• Normal (2 Days) & Express (Same Day)</div>
+                      <div>• Standard vs Premium Fragrance Care</div>
+                    </div>
+                  </div>
+                  <Link to="/services/laundry" className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '12px' }}>
+                    Explore Laundry Care <ArrowRight size={16} />
+                  </Link>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* DESKTOP ONLY: 3-COLUMN GRID */}
+          <div className="desktop-services-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px' }}>
 
             {/* Service 01: House Cleaning */}
             <div className="glass-card" style={{ padding: '36px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -423,6 +618,17 @@ export const Home: React.FC = () => {
           </Link>
         </div>
       </section>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .desktop-services-grid {
+            display: none !important;
+          }
+          .mobile-services-tabs {
+            display: flex !important;
+          }
+        }
+      `}</style>
     </div>
   );
 };
