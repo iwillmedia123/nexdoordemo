@@ -36,7 +36,7 @@ export const LaundryCalculator: React.FC = () => {
   };
 
   return (
-    <div className="glass-card" style={{ padding: '32px', borderRadius: '24px' }}>
+    <div className="glass-card laundry-calculator-card" style={{ padding: '24px', borderRadius: '24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
         <div style={{
           width: '44px',
