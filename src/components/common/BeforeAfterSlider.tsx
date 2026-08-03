@@ -29,7 +29,7 @@ const TABS: TransformationTab[] = [
     beforeImg: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80',
     afterImg: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80',
     beforeTag: 'Dust & Dull Floor',
-    afterTag: 'Single-Disc Polished Marble',
+    afterTag: 'Polished Marble',
     summary: 'Restored floor gloss and deep vacuumed upholstery'
   },
   {
@@ -38,8 +38,8 @@ const TABS: TransformationTab[] = [
     icon: '🍳',
     beforeImg: 'https://images.unsplash.com/photo-1556909212-d5b604d0c90d?auto=format&fit=crop&w=1200&q=80',
     afterImg: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80',
-    beforeTag: 'Grease & Tile Scale',
-    afterTag: 'Steam Degreased Hob & Slab',
+    beforeTag: 'Grease & Scale',
+    afterTag: 'Degreased Hob',
     summary: '140°C thermal steam sanitization on chimney & stove'
   },
   {
@@ -48,8 +48,8 @@ const TABS: TransformationTab[] = [
     icon: '🚿',
     beforeImg: 'https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1200&q=80',
     afterImg: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1200&q=80',
-    beforeTag: 'Hard Water Stains',
-    afterTag: 'Descaled Glass & Tiles',
+    beforeTag: 'Water Stains',
+    afterTag: 'Descaled Glass',
     summary: 'Acid-free tile grout scrub and shower glass polish'
   },
   {
@@ -58,8 +58,8 @@ const TABS: TransformationTab[] = [
     icon: '🛏',
     beforeImg: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80',
     afterImg: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
-    beforeTag: 'Mattress Dust Mites',
-    afterTag: 'UV Vacuumed & Fresh Linen',
+    beforeTag: 'Dust Mites',
+    afterTag: 'UV Vacuumed',
     summary: 'Allergen extraction and deep frame dusting'
   }
 ];
@@ -109,7 +109,7 @@ export const BeforeAfterSlider: React.FC = () => {
   return (
     <section
       style={{
-        padding: '96px 0',
+        padding: '72px 0',
         background: 'radial-gradient(80% 80% at 50% 50%, #FFFFFF 0%, #F8FAFC 100%)',
         position: 'relative',
         overflow: 'hidden'
@@ -121,8 +121,8 @@ export const BeforeAfterSlider: React.FC = () => {
           position: 'absolute',
           top: '30%',
           right: '10%',
-          width: '500px',
-          height: '500px',
+          width: '400px',
+          height: '400px',
           borderRadius: '50%',
           background: 'radial-gradient(circle, rgba(41, 195, 190, 0.14) 0%, rgba(41, 195, 190, 0) 70%)',
           filter: 'blur(60px)',
@@ -131,35 +131,36 @@ export const BeforeAfterSlider: React.FC = () => {
         }}
       />
 
-      <div className="container" style={{ position: 'relative', zIndex: 1 }}>
+      <div className="container" style={{ position: 'relative', zIndex: 1, padding: '0 16px' }}>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1.15fr',
-            gap: '64px',
+            gap: '48px',
             alignItems: 'center'
           }}
           className="before-after-grid"
         >
           {/* Left Column: Heading & CTAs */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
+            initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <span className="badge-tag" style={{ marginBottom: '16px' }}>
+            <span className="badge-tag" style={{ marginBottom: '14px' }}>
               <Sparkles size={14} style={{ color: '#29C3BE' }} /> REAL CLEANING RESULTS
             </span>
 
             <h2
               style={{
-                fontSize: 'clamp(2.2rem, 4vw, 3.25rem)',
+                fontSize: 'clamp(1.75rem, 4vw, 3rem)',
                 fontWeight: 800,
                 lineHeight: 1.15,
                 color: '#1C2677',
-                marginBottom: '20px',
-                letterSpacing: '-0.03em'
+                marginBottom: '16px',
+                letterSpacing: '-0.03em',
+                wordBreak: 'break-word'
               }}
             >
               See the NEXDOOR Difference
@@ -167,21 +168,21 @@ export const BeforeAfterSlider: React.FC = () => {
 
             <p
               style={{
-                fontSize: '1.1rem',
+                fontSize: '1rem',
                 color: '#475569',
                 lineHeight: 1.6,
-                marginBottom: '36px',
+                marginBottom: '28px',
                 maxWidth: '480px'
               }}
             >
               Watch how our professional cleaning experts transform homes into spotless, fresh and hygienic living spaces. Drag the slider to compare before and after results.
             </p>
 
-            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-              <Link to="/book" className="btn-primary" style={{ padding: '16px 32px', fontSize: '1rem' }}>
-                Book House Cleaning <ArrowRight size={18} />
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }} className="cta-button-group">
+              <Link to="/book" className="btn-primary cta-btn" style={{ padding: '14px 24px', fontSize: '0.925rem', textDecoration: 'none', justifyContent: 'center' }}>
+                Book House Cleaning <ArrowRight size={16} />
               </Link>
-              <Link to="/pricing" className="btn-outline" style={{ padding: '16px 32px', fontSize: '1rem' }}>
+              <Link to="/pricing" className="btn-outline cta-btn" style={{ padding: '14px 24px', fontSize: '0.925rem', textDecoration: 'none', justifyContent: 'center' }}>
                 View Pricing
               </Link>
             </div>
@@ -189,19 +190,20 @@ export const BeforeAfterSlider: React.FC = () => {
 
           {/* Right Column: Tabbed Interactive Before & After Slider */}
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
+            initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', minWidth: 0 }}
           >
             {/* Horizontal Scrollable Tabs */}
             <div
               style={{
                 display: 'flex',
-                gap: '10px',
+                gap: '8px',
                 overflowX: 'auto',
-                paddingBottom: '4px',
+                paddingBottom: '6px',
+                WebkitOverflowScrolling: 'touch',
                 scrollbarWidth: 'none'
               }}
               className="tabs-container"
@@ -213,20 +215,21 @@ export const BeforeAfterSlider: React.FC = () => {
                     key={tab.id}
                     onClick={() => handleTabChange(tab.id)}
                     style={{
-                      padding: '12px 20px',
-                      borderRadius: '16px',
+                      padding: '10px 16px',
+                      borderRadius: '14px',
                       fontWeight: 700,
-                      fontSize: '0.9rem',
+                      fontSize: '0.85rem',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: '6px',
                       background: isActive ? '#1C2677' : '#FFFFFF',
                       color: isActive ? '#FFFFFF' : '#475569',
                       border: isActive ? '1.5px solid #1C2677' : '1px solid #E2E8F0',
-                      boxShadow: isActive ? '0 8px 24px rgba(28, 38, 119, 0.25)' : '0 2px 8px rgba(0,0,0,0.03)',
+                      boxShadow: isActive ? '0 6px 20px rgba(28, 38, 119, 0.2)' : '0 2px 6px rgba(0,0,0,0.02)',
                       cursor: 'pointer',
-                      transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-                      whiteSpace: 'nowrap'
+                      transition: 'all 0.2s ease',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0
                     }}
                   >
                     <span>{tab.icon}</span>
@@ -243,16 +246,17 @@ export const BeforeAfterSlider: React.FC = () => {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.25 }}
                 style={{
                   position: 'relative',
                   width: '100%',
                   aspectRatio: '16 / 10',
-                  borderRadius: '24px',
+                  borderRadius: '20px',
                   overflow: 'hidden',
-                  boxShadow: '0 20px 48px rgba(27, 34, 54, 0.12)',
+                  boxShadow: '0 16px 40px rgba(27, 34, 54, 0.12)',
                   border: '1px solid rgba(226, 232, 240, 0.8)',
                   userSelect: 'none',
+                  touchAction: 'none',
                   cursor: isDragging ? 'ew-resize' : 'default'
                 }}
                 ref={containerRef}
@@ -282,25 +286,26 @@ export const BeforeAfterSlider: React.FC = () => {
                 <div
                   style={{
                     position: 'absolute',
-                    top: '20px',
-                    right: '20px',
-                    background: 'rgba(28, 38, 119, 0.85)',
-                    backdropFilter: 'blur(10px)',
+                    top: '12px',
+                    right: '12px',
+                    background: 'rgba(28, 38, 119, 0.88)',
+                    backdropFilter: 'blur(8px)',
                     color: '#FFFFFF',
                     fontWeight: 800,
-                    fontSize: '0.75rem',
-                    padding: '6px 14px',
-                    borderRadius: '20px',
-                    letterSpacing: '0.08em',
+                    fontSize: '0.7rem',
+                    padding: '4px 10px',
+                    borderRadius: '16px',
+                    letterSpacing: '0.05em',
                     boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                     zIndex: 2,
                     pointerEvents: 'none',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '4px',
+                    whiteSpace: 'nowrap'
                   }}
                 >
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#29C3BE' }} />
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#29C3BE', flexShrink: 0 }} />
                   AFTER • {activeTab.afterTag}
                 </div>
 
@@ -325,7 +330,7 @@ export const BeforeAfterSlider: React.FC = () => {
                       top: 0,
                       left: 0,
                       height: '100%',
-                      width: containerRef.current ? `${containerRef.current.clientWidth}px` : '1000px',
+                      width: containerRef.current ? `${containerRef.current.clientWidth}px` : '100%',
                       maxWidth: 'none',
                       objectFit: 'cover'
                     }}
@@ -335,24 +340,25 @@ export const BeforeAfterSlider: React.FC = () => {
                   <div
                     style={{
                       position: 'absolute',
-                      top: '20px',
-                      left: '20px',
-                      background: 'rgba(27, 34, 54, 0.85)',
-                      backdropFilter: 'blur(10px)',
+                      top: '12px',
+                      left: '12px',
+                      background: 'rgba(27, 34, 54, 0.88)',
+                      backdropFilter: 'blur(8px)',
                       color: '#FFFFFF',
                       fontWeight: 800,
-                      fontSize: '0.75rem',
-                      padding: '6px 14px',
-                      borderRadius: '20px',
-                      letterSpacing: '0.08em',
+                      fontSize: '0.7rem',
+                      padding: '4px 10px',
+                      borderRadius: '16px',
+                      letterSpacing: '0.05em',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                       pointerEvents: 'none',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '6px'
+                      gap: '4px',
+                      whiteSpace: 'nowrap'
                     }}
                   >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#F59E0B' }} />
+                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#F59E0B', flexShrink: 0 }} />
                     BEFORE • {activeTab.beforeTag}
                   </div>
                 </div>
@@ -379,12 +385,12 @@ export const BeforeAfterSlider: React.FC = () => {
                   <motion.div
                     animate={{ scale: isDragging ? 1.15 : 1 }}
                     style={{
-                      width: '48px',
-                      height: '48px',
+                      width: '42px',
+                      height: '42px',
                       borderRadius: '50%',
                       background: '#FFFFFF',
                       border: '2.5px solid #29C3BE',
-                      boxShadow: '0 4px 18px rgba(41, 195, 190, 0.4), 0 0 0 6px rgba(41, 195, 190, 0.15)',
+                      boxShadow: '0 4px 16px rgba(41, 195, 190, 0.4), 0 0 0 5px rgba(41, 195, 190, 0.15)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -393,8 +399,8 @@ export const BeforeAfterSlider: React.FC = () => {
                       pointerEvents: 'auto'
                     }}
                   >
-                    <ChevronLeft size={16} />
-                    <ChevronRight size={16} style={{ marginLeft: '-6px' }} />
+                    <ChevronLeft size={15} />
+                    <ChevronRight size={15} style={{ marginLeft: '-6px' }} />
                   </motion.div>
                 </div>
               </motion.div>
@@ -404,36 +410,37 @@ export const BeforeAfterSlider: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                gap: '14px',
-                marginTop: '8px'
+                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                gap: '10px',
+                marginTop: '4px'
               }}
             >
               {[
-                { icon: <Sparkles size={16} style={{ color: '#29C3BE' }} />, label: 'Professional Equipment' },
-                { icon: <Leaf size={16} style={{ color: '#10B981' }} />, label: 'Safe Eco Products' },
-                { icon: <ShieldCheck size={16} style={{ color: '#F59E0B' }} />, label: '100% Guaranteed' }
+                { icon: <Sparkles size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />, label: 'Professional Equipment' },
+                { icon: <Leaf size={15} style={{ color: '#10B981', flexShrink: 0 }} />, label: 'Safe Eco Products' },
+                { icon: <ShieldCheck size={15} style={{ color: '#F59E0B', flexShrink: 0 }} />, label: '100% Guaranteed' }
               ].map((chip, idx) => (
                 <motion.div
                   key={idx}
-                  whileHover={{ y: -4, boxShadow: '0 8px 20px rgba(27, 34, 54, 0.08)' }}
+                  whileHover={{ y: -3, boxShadow: '0 6px 16px rgba(27, 34, 54, 0.08)' }}
                   transition={{ duration: 0.2 }}
                   style={{
                     background: '#FFFFFF',
                     border: '1px solid #E2E8F0',
-                    borderRadius: '16px',
-                    padding: '12px 16px',
+                    borderRadius: '14px',
+                    padding: '10px 12px',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '10px',
-                    fontSize: '0.85rem',
+                    gap: '8px',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                     color: '#1C2677',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
+                    whiteSpace: 'nowrap'
                   }}
                 >
                   {chip.icon}
-                  <span>{chip.label}</span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{chip.label}</span>
                 </motion.div>
               ))}
             </div>
@@ -448,7 +455,18 @@ export const BeforeAfterSlider: React.FC = () => {
         @media (max-width: 992px) {
           .before-after-grid {
             grid-template-columns: 1fr !important;
-            gap: 40px !important;
+            gap: 32px !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .cta-button-group {
+            width: 100% !important;
+          }
+          .cta-btn {
+            flex: 1 1 calc(50% - 6px) !important;
+            min-width: 140px !important;
+            padding: 12px 14px !important;
+            font-size: 0.85rem !important;
           }
         }
       `}</style>
