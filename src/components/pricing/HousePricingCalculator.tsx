@@ -137,7 +137,7 @@ export const HousePricingCalculator: React.FC = () => {
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '24px',
+            padding: '20px 16px',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
@@ -147,46 +147,49 @@ export const HousePricingCalculator: React.FC = () => {
           }}
         >
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span className="badge-secondary" style={{ fontSize: '0.7rem' }}>STANDARD PLAN</span>
-              <span style={{ fontSize: '0.8rem', color: '#64748B' }}>Everyday General Clean</span>
+            {/* Header Badge */}
+            <div className="card-header-badge" style={{ marginBottom: '8px' }}>
+              <span className="badge-secondary plan-pill-tag">STANDARD PLAN</span>
+              <span className="plan-sub-tag">Everyday General Clean</span>
             </div>
 
-            <h4 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1B2236', marginBottom: '6px' }}>
+            <h4 className="plan-card-title" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1B2236', marginBottom: '6px' }}>
               {activeCategoryData.standard.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '12px' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#1C2677' }}>
+            {/* Price Row */}
+            <div className="plan-card-price" style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
+              <span className="price-num" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#1C2677', lineHeight: 1 }}>
                 {activeCategoryData.standard.priceDisplay}
               </span>
               {activeCategoryData.standard.priceNumeric && (
-                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
+                <span className="price-unit" style={{ fontSize: '0.75rem', color: '#64748B', whiteSpace: 'nowrap' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '16px' }}>
+            {/* Service Description (Reduced on Mobile) */}
+            <p className="plan-card-desc" style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.45, marginBottom: '14px' }}>
               {activeCategoryData.standard.description}
             </p>
 
             {/* Quick Stats Grid */}
-            <div style={{
+            <div className="plan-stats-box" style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '10px',
+              gap: '8px',
               background: '#F8FAFC',
-              padding: '12px',
+              padding: '10px',
               borderRadius: '12px',
-              marginBottom: '16px',
-              fontSize: '0.8rem',
+              marginBottom: '14px',
+              fontSize: '0.775rem',
               color: '#334155'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Clock size={14} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Users size={14} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.professionals} Pros</span>
               </div>
             </div>
@@ -230,13 +233,13 @@ export const HousePricingCalculator: React.FC = () => {
                 onClick={() => setStdIncOpen(!stdIncOpen)}
                 style={{
                   width: '100%',
-                  padding: '8px 10px',
+                  padding: '7px 8px',
                   borderRadius: '10px',
                   background: '#ECFDF5',
                   border: '1px solid #A7F3D0',
                   color: '#047857',
                   fontWeight: 700,
-                  fontSize: '0.75rem',
+                  fontSize: '0.725rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -244,8 +247,8 @@ export const HousePricingCalculator: React.FC = () => {
                   cursor: 'pointer'
                 }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#10B981', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: '#10B981', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
                     {stdIncOpen ? '−' : '+'}
                   </span>
                   Included ({activeCategoryData.standard.included.length})
@@ -262,10 +265,10 @@ export const HousePricingCalculator: React.FC = () => {
                     transition={{ duration: 0.2 }}
                     style={{ overflow: 'hidden', marginBottom: '8px' }}
                   >
-                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                       {activeCategoryData.standard.included.map((inc, i) => (
                         <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#334155' }}>
-                          <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                          <CheckCircle2 size={12} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
                           <span style={{ lineHeight: 1.35 }}>{inc}</span>
                         </li>
                       ))}
@@ -280,21 +283,21 @@ export const HousePricingCalculator: React.FC = () => {
                     onClick={() => setStdExcOpen(!stdExcOpen)}
                     style={{
                       width: '100%',
-                      padding: '8px 10px',
+                      padding: '7px 8px',
                       borderRadius: '10px',
                       background: '#F8FAFC',
                       border: '1px solid #E2E8F0',
                       color: '#64748B',
                       fontWeight: 600,
-                      fontSize: '0.75rem',
+                      fontSize: '0.725rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer'
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
                         {stdExcOpen ? '−' : '+'}
                       </span>
                       Excluded ({activeCategoryData.standard.excluded.length})
@@ -311,10 +314,10 @@ export const HousePricingCalculator: React.FC = () => {
                         transition={{ duration: 0.2 }}
                         style={{ overflow: 'hidden', marginTop: '6px' }}
                       >
-                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                           {activeCategoryData.standard.excluded.map((exc, i) => (
                             <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#64748B' }}>
-                              <XCircle size={13} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                              <XCircle size={12} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
                               <span style={{ lineHeight: 1.35 }}>{exc}</span>
                             </li>
                           ))}
@@ -331,7 +334,7 @@ export const HousePricingCalculator: React.FC = () => {
           <button
             onClick={() => handleSelectPlan('standard')}
             className="btn-outline"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '12px' }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '10px 8px', fontSize: '0.85rem' }}
           >
             Select Standard Plan
           </button>
@@ -341,7 +344,7 @@ export const HousePricingCalculator: React.FC = () => {
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '24px',
+            padding: '20px 16px',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
@@ -355,12 +358,12 @@ export const HousePricingCalculator: React.FC = () => {
           <div style={{
             position: 'absolute',
             top: '-12px',
-            right: '20px',
+            right: '16px',
             background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
             color: '#FFFFFF',
             fontWeight: 800,
-            fontSize: '0.75rem',
-            padding: '4px 14px',
+            fontSize: '0.675rem',
+            padding: '3px 10px',
             borderRadius: '20px',
             letterSpacing: '0.05em',
             boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
@@ -369,47 +372,50 @@ export const HousePricingCalculator: React.FC = () => {
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span className="badge-tag" style={{ fontSize: '0.7rem' }}><Sparkles size={12} /> PREMIUM ULTRA</span>
-              <span style={{ fontSize: '0.8rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
+            {/* Header Badge */}
+            <div className="card-header-badge" style={{ marginBottom: '8px' }}>
+              <span className="badge-tag plan-pill-tag"><Sparkles size={11} /> PREMIUM ULTRA</span>
+              <span className="plan-sub-tag" style={{ color: '#29C3BE' }}>Deep Restoration</span>
             </div>
 
-            <h4 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1C2677', marginBottom: '6px' }}>
+            <h4 className="plan-card-title" style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1C2677', marginBottom: '6px' }}>
               {activeCategoryData.premium.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '12px' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#29C3BE' }}>
+            {/* Price Row */}
+            <div className="plan-card-price" style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
+              <span className="price-num" style={{ fontSize: '1.85rem', fontWeight: 800, color: '#29C3BE', lineHeight: 1 }}>
                 {activeCategoryData.premium.priceDisplay}
               </span>
               {activeCategoryData.premium.priceNumeric && (
-                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
+                <span className="price-unit" style={{ fontSize: '0.75rem', color: '#64748B', whiteSpace: 'nowrap' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '16px' }}>
+            {/* Service Description (Reduced on Mobile) */}
+            <p className="plan-card-desc" style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.45, marginBottom: '14px' }}>
               {activeCategoryData.premium.description}
             </p>
 
             {/* Quick Stats Grid */}
-            <div style={{
+            <div className="plan-stats-box" style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '10px',
+              gap: '8px',
               background: 'rgba(41, 195, 190, 0.1)',
-              padding: '12px',
+              padding: '10px',
               borderRadius: '12px',
-              marginBottom: '16px',
-              fontSize: '0.8rem',
+              marginBottom: '14px',
+              fontSize: '0.775rem',
               color: '#1C2677',
               fontWeight: 600
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Clock size={14} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Users size={14} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.professionals} Pros</span>
               </div>
             </div>
@@ -505,14 +511,67 @@ export const HousePricingCalculator: React.FC = () => {
           display: none;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
           .house-plans-grid {
             grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
           }
           .house-card {
-            padding: 14px 10px !important;
+            padding: 12px 10px !important;
           }
+
+          /* Header Badge Scaling */
+          .card-header-badge {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 2px !important;
+          }
+          .plan-pill-tag {
+            font-size: 0.6rem !important;
+            padding: 2px 6px !important;
+            border-radius: 4px !important;
+          }
+          .plan-sub-tag {
+            font-size: 0.675rem !important;
+            line-height: 1.2 !important;
+          }
+
+          /* Plan Title */
+          .plan-card-title {
+            font-size: 1.05rem !important;
+            line-height: 1.2 !important;
+            margin-bottom: 4px !important;
+          }
+
+          /* Price Scaling */
+          .plan-card-price {
+            margin-bottom: 8px !important;
+          }
+          .price-num {
+            font-size: 1.35rem !important;
+          }
+          .price-unit {
+            font-size: 0.675rem !important;
+          }
+
+          /* Reduced Description */
+          .plan-card-desc {
+            font-size: 0.725rem !important;
+            line-height: 1.35 !important;
+            margin-bottom: 10px !important;
+            color: #64748B !important;
+          }
+
+          /* Compact Stats Box */
+          .plan-stats-box {
+            grid-template-columns: 1fr !important;
+            gap: 4px !important;
+            padding: 6px 8px !important;
+            font-size: 0.675rem !important;
+            margin-bottom: 10px !important;
+          }
+
           .desktop-features-list {
             display: none !important;
           }
@@ -521,7 +580,16 @@ export const HousePricingCalculator: React.FC = () => {
           }
         }
 
-        @media (min-width: 769px) {
+        @media (min-width: 641px) {
+          .card-header-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          .plan-sub-tag {
+            font-size: 0.8rem;
+            color: #64748B;
+          }
           .desktop-features-list {
             display: block !important;
           }

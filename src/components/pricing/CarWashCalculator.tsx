@@ -149,7 +149,7 @@ export const CarWashCalculator: React.FC = () => {
               onClick={() => setSelectedPkgKey(pkgKey)}
               className="glass-card pkg-card"
               style={{
-                padding: '20px 16px',
+                padding: '16px 14px',
                 cursor: 'pointer',
                 border: isSelected ? '2px solid #29C3BE' : '1px solid #E2E8F0',
                 background: isSelected ? 'rgba(41, 195, 190, 0.06)' : '#FFFFFF',
@@ -161,8 +161,8 @@ export const CarWashCalculator: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span className="pkg-badge-title" style={{
                     fontSize: '0.75rem',
                     fontWeight: 800,
                     textTransform: 'uppercase',
@@ -172,22 +172,23 @@ export const CarWashCalculator: React.FC = () => {
                     {pkg.name}
                   </span>
                   {pkgKey === 'complete' && (
-                    <span style={{ fontSize: '0.625rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '0.6rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
                       360° SPA
                     </span>
                   )}
                 </div>
 
-                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
+                <div className="pkg-price-text" style={{ fontSize: '1.6rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px', lineHeight: 1 }}>
                   ₹{pkg.price}
                 </div>
                 
-                <div style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: '12px', lineHeight: 1.4 }}>
+                {/* Reduced Description Text Size on Mobile */}
+                <div className="pkg-desc-text" style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '10px', lineHeight: 1.35 }}>
                   {pkg.tagline}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#475569', marginBottom: '12px', fontWeight: 600 }}>
-                  <Clock size={14} style={{ color: '#29C3BE' }} /> {pkg.duration}
+                <div className="pkg-duration-text" style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: '#475569', marginBottom: '10px', fontWeight: 600 }}>
+                  <Clock size={13} style={{ color: '#29C3BE' }} /> {pkg.duration}
                 </div>
 
                 {/* DESKTOP ONLY INLINE CHECKLIST */}
@@ -253,14 +254,14 @@ export const CarWashCalculator: React.FC = () => {
                 </div>
               </div>
 
-              <div style={{ marginTop: '16px' }}>
+              <div style={{ marginTop: '14px' }}>
                 <button
                   style={{
                     width: '100%',
-                    padding: '10px 8px',
-                    borderRadius: '12px',
+                    padding: '8px 6px',
+                    borderRadius: '10px',
                     fontWeight: 700,
-                    fontSize: '0.85rem',
+                    fontSize: '0.8rem',
                     background: isSelected ? '#29C3BE' : 'transparent',
                     color: isSelected ? '#FFFFFF' : '#1C2677',
                     border: isSelected ? 'none' : '1px solid #1C2677',
@@ -328,10 +329,26 @@ export const CarWashCalculator: React.FC = () => {
         @media (max-width: 992px) {
           .car-packages-grid {
             grid-template-columns: 1fr 1fr !important;
-            gap: 10px !important;
+            gap: 8px !important;
           }
           .pkg-card {
-            padding: 14px 10px !important;
+            padding: 12px 10px !important;
+          }
+          .pkg-badge-title {
+            font-size: 0.675rem !important;
+          }
+          .pkg-price-text {
+            font-size: 1.35rem !important;
+          }
+          .pkg-desc-text {
+            font-size: 0.725rem !important;
+            line-height: 1.35 !important;
+            color: #64748B !important;
+            margin-bottom: 8px !important;
+          }
+          .pkg-duration-text {
+            font-size: 0.675rem !important;
+            margin-bottom: 8px !important;
           }
           .desktop-features-list {
             display: none !important;
