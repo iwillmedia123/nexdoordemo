@@ -778,7 +778,9 @@ export const BookingWizard: React.FC = () => {
                             cursor: 'pointer',
                             display: 'flex',
                             flexDirection: 'column',
-                            justifyContent: 'space-between'
+                            justifyContent: 'space-between',
+                            boxShadow: isSelected ? '0 8px 24px rgba(41, 195, 190, 0.15)' : 'none',
+                            transition: 'all 0.2s'
                           }}
                         >
                           <div>
@@ -786,19 +788,39 @@ export const BookingWizard: React.FC = () => {
                               <h4 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1C2677' }}>{pkgItem.name}</h4>
                               <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#29C3BE' }}>₹{pkgItem.price}</span>
                             </div>
-                            <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '16px' }}>{pkgItem.overview}</p>
+                            <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '16px', lineHeight: 1.45 }}>{pkgItem.overview}</p>
                             
-                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '8px' }}>
-                              Included ({pkgItem.included.length} items):
+                            {/* Detailed Inclusions */}
+                            <div style={{ marginBottom: '12px' }}>
+                              <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.04em' }}>
+                                ✓ Included ({pkgItem.included.length} items):
+                              </div>
+                              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
+                                {pkgItem.included.map((inc, i) => (
+                                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#334155' }}>
+                                    <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                                    <span>{inc}</span>
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
-                            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem', marginBottom: '16px' }}>
-                              {pkgItem.included.map((inc, i) => (
-                                <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155' }}>
-                                  <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0 }} />
-                                  <span>{inc}</span>
-                                </li>
-                              ))}
-                            </ul>
+
+                            {/* Detailed Exclusions */}
+                            {pkgItem.excluded && pkgItem.excluded.length > 0 && (
+                              <div style={{ marginBottom: '16px' }}>
+                                <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.04em' }}>
+                                  ✕ Excluded ({pkgItem.excluded.length} items):
+                                </div>
+                                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
+                                  {pkgItem.excluded.map((exc, i) => (
+                                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#94A3B8' }}>
+                                      <XCircle size={14} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                                      <span>{exc}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
                           </div>
 
                           <button style={{
@@ -829,10 +851,34 @@ export const BookingWizard: React.FC = () => {
                       </label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
                         {[
-                          { id: 'laundry-only', label: 'Laundry Only', desc: 'Wash & Tumble Dry only', included: ['Commercial drum wash', 'Hypoallergenic detergent', 'Full moisture extraction'] },
-                          { id: 'wash-iron', label: 'Wash + Iron', desc: 'Wash, Tumble Dry & Steam Press', included: ['All Laundry Only features', 'High-pressure crisp steam iron', 'Hanger / Folded packaging'] },
-                          { id: 'iron-only', label: 'Iron Only', desc: 'Crisp Steam Pressing', included: ['Professional steam pressing', 'Crease protection', 'Delicate fabric care'] },
-                          { id: 'dry-cleaning', label: 'Dry Cleaning', desc: 'Organic Solvent Care', included: ['Non-aqueous solvent wash', 'Stain pre-treatment', 'Silk/Velvet/Suit specialist care'] }
+                          {
+                            id: 'laundry-only',
+                            label: 'Laundry Only',
+                            desc: 'Wash & Tumble Dry only',
+                            included: ['Commercial drum wash', 'Hypoallergenic detergent', 'Full moisture extraction'],
+                            excluded: ['Steam pressing / iron finish', 'Stain bleaching for old dye marks']
+                          },
+                          {
+                            id: 'wash-iron',
+                            label: 'Wash + Iron',
+                            desc: 'Wash, Tumble Dry & Steam Press',
+                            included: ['All Laundry Only features', 'High-pressure crisp steam iron', 'Hanger / Folded packaging'],
+                            excluded: ['Genuine leather / suede dry wash', 'Chemical bleaching for permanent dye']
+                          },
+                          {
+                            id: 'iron-only',
+                            label: 'Iron Only',
+                            desc: 'Crisp Steam Pressing',
+                            included: ['Professional steam pressing', 'Crease protection', 'Delicate fabric care'],
+                            excluded: ['Washing / tumble drying', 'Heavy rug / carpet cleaning']
+                          },
+                          {
+                            id: 'dry-cleaning',
+                            label: 'Dry Cleaning',
+                            desc: 'Organic Solvent Care',
+                            included: ['Non-aqueous solvent wash', 'Stain pre-treatment', 'Silk/Velvet/Suit specialist care'],
+                            excluded: ['Major garment tailoring repair', 'Chemical color restoration']
+                          }
                         ].map((lItem) => {
                           const isSelected = laundryPackage === lItem.id;
                           return (
@@ -855,15 +901,38 @@ export const BookingWizard: React.FC = () => {
                               <div>
                                 <h4 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1C2677', marginBottom: '4px' }}>{lItem.label}</h4>
                                 <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '16px' }}>{lItem.desc}</p>
-                                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem', marginBottom: '16px' }}>
-                                  {lItem.included.map((inc, i) => (
-                                    <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#334155' }}>
-                                      <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0 }} />
-                                      <span>{inc}</span>
-                                    </li>
-                                  ))}
-                                </ul>
+                                
+                                {/* Detailed Inclusions */}
+                                <div style={{ marginBottom: '12px' }}>
+                                  <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '6px' }}>
+                                    ✓ Included:
+                                  </div>
+                                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
+                                    {lItem.included.map((inc, i) => (
+                                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#334155' }}>
+                                        <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                                        <span>{inc}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                {/* Detailed Exclusions */}
+                                <div>
+                                  <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '6px' }}>
+                                    ✕ Excluded:
+                                  </div>
+                                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem', marginBottom: '16px' }}>
+                                    {lItem.excluded.map((exc, i) => (
+                                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#94A3B8' }}>
+                                        <XCircle size={14} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                                        <span>{exc}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
                               </div>
+
                               <button style={{
                                 width: '100%',
                                 padding: '10px',
