@@ -2,11 +2,8 @@ import React, { useState } from 'react';
 import {
   Clock,
   Users,
-  Calendar,
   Sparkles,
   CheckCircle2,
-  XCircle,
-  ArrowRight,
   MapPin
 } from 'lucide-react';
 import { HOUSE_CATEGORIES } from '../../data/categories';
@@ -25,7 +22,6 @@ const SERVICEABLE_LOCATIONS = [
 export const HousePricingCalculator: React.FC = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
-  const [mobilePlanType, setMobilePlanType] = useState<'standard' | 'premium'>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
 
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
@@ -126,255 +122,179 @@ export const HousePricingCalculator: React.FC = () => {
         </p>
       </div>
 
-      {/* MOBILE ONLY: SMART PLAN SWITCHER BAR (Standard vs Premium) */}
-      <div className="mobile-plan-switcher" style={{ display: 'none' }}>
-        <div style={{
-          display: 'flex',
-          gap: '4px',
-          background: '#F1F5F9',
-          padding: '4px',
-          borderRadius: '14px',
-          border: '1px solid #E2E8F0'
-        }}>
-          <button
-            onClick={() => setMobilePlanType('standard')}
-            style={{
-              flex: 1,
-              padding: '10px 6px',
-              borderRadius: '10px',
-              border: 'none',
-              background: mobilePlanType === 'standard' ? '#FFFFFF' : 'transparent',
-              color: mobilePlanType === 'standard' ? '#1C2677' : '#64748B',
-              fontWeight: mobilePlanType === 'standard' ? 800 : 600,
-              fontSize: '0.825rem',
-              cursor: 'pointer',
-              boxShadow: mobilePlanType === 'standard' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
-              transition: 'all 0.2s',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            Standard ({activeCategoryData.standard.priceDisplay})
-          </button>
-          <button
-            onClick={() => setMobilePlanType('premium')}
-            style={{
-              flex: 1,
-              padding: '10px 6px',
-              borderRadius: '10px',
-              border: 'none',
-              background: mobilePlanType === 'premium' ? '#FFFFFF' : 'transparent',
-              color: mobilePlanType === 'premium' ? '#1C2677' : '#64748B',
-              fontWeight: mobilePlanType === 'premium' ? 800 : 600,
-              fontSize: '0.825rem',
-              cursor: 'pointer',
-              boxShadow: mobilePlanType === 'premium' ? '0 2px 8px rgba(0,0,0,0.06)' : 'none',
-              transition: 'all 0.2s',
-              whiteSpace: 'nowrap'
-            }}
-          >
-            ★ Premium ({activeCategoryData.premium.priceDisplay})
-          </button>
-        </div>
-      </div>
-
-      {/* Plans Container (Desktop side-by-side, Mobile single active card) */}
-      <div className="plans-grid">
+      {/* 2-Column Side-by-Side Cards Grid (Mobile & Desktop) */}
+      <div className="house-plans-grid">
         
         {/* Standard Plan Card */}
         <div
-          className={`glass-card calculator-card standard-card ${mobilePlanType === 'standard' ? 'mobile-active' : 'mobile-hidden'}`}
-          style={{ padding: '24px', borderRadius: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+          className="glass-card calculator-card house-card"
+          style={{
+            padding: '18px 14px',
+            borderRadius: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            border: '1px solid #E2E8F0',
+            background: '#FFFFFF'
+          }}
         >
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <span className="badge-secondary" style={{ fontSize: '0.7rem' }}>STANDARD PLAN</span>
-              <span style={{ fontSize: '0.8rem', color: '#64748B' }}>Everyday General Clean</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <span className="badge-secondary" style={{ fontSize: '0.675rem', padding: '2px 8px' }}>STANDARD</span>
+              <span style={{ fontSize: '0.725rem', color: '#64748B' }}>Everyday</span>
             </div>
 
-            <h4 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#1B2236', marginBottom: '6px' }}>
+            <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1B2236', marginBottom: '4px' }}>
               {activeCategoryData.standard.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '14px' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#1C2677' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
+              <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1C2677' }}>
                 {activeCategoryData.standard.priceDisplay}
               </span>
               {activeCategoryData.standard.priceNumeric && (
-                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '20px' }}>
+            <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.35, marginBottom: '12px' }}>
               {activeCategoryData.standard.description}
             </p>
 
             {/* Quick Stats Grid */}
             <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '10px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
               background: '#F8FAFC',
-              padding: '14px',
-              borderRadius: '14px',
-              marginBottom: '20px',
-              fontSize: '0.8rem',
+              padding: '10px',
+              borderRadius: '12px',
+              marginBottom: '14px',
+              fontSize: '0.75rem',
               color: '#334155'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Clock size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Users size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.professionals} Pros</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', gridColumn: 'span 2' }}>
-                <Calendar size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
-                <span>Rec: {activeCategoryData.standard.frequency}</span>
               </div>
             </div>
 
             {/* Included Features */}
-            <div style={{ marginBottom: '16px' }}>
-              <h5 style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
-                What's Included:
+            <div style={{ marginBottom: '12px' }}>
+              <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                WHAT'S INCLUDED:
               </h5>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem' }}>
                 {activeCategoryData.standard.included.map((inc, i) => (
-                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#334155' }}>
-                    <CheckCircle2 size={15} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                    <span>{inc}</span>
+                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#334155' }}>
+                    <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                    <span style={{ lineHeight: 1.3 }}>{inc}</span>
                   </li>
                 ))}
               </ul>
             </div>
-
-            {/* Excluded Features */}
-            {activeCategoryData.standard.excluded.length > 0 && (
-              <div style={{ marginBottom: '20px' }}>
-                <h5 style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
-                  What's Excluded:
-                </h5>
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                  {activeCategoryData.standard.excluded.map((exc, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#94A3B8' }}>
-                      <XCircle size={15} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
 
           <button
             onClick={() => handleSelectPlan('standard')}
             className="btn-outline"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '12px' }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700 }}
           >
-            Select Standard Plan <ArrowRight size={16} />
-          </button>
-
-          <button
-            onClick={() => setMobilePlanType('premium')}
-            className="mobile-switch-plan-btn"
-            style={{ display: 'none', width: '100%', textAlign: 'center', background: 'none', border: 'none', color: '#29C3BE', fontWeight: 700, fontSize: '0.8rem', marginTop: '10px', cursor: 'pointer' }}
-          >
-            ⚡ Switch to Premium Plan ({activeCategoryData.premium.priceDisplay}) →
+            Select Standard
           </button>
         </div>
 
         {/* Premium Plan Card (Highlighted) */}
         <div
-          className={`glass-card calculator-card premium-card ${mobilePlanType === 'premium' ? 'mobile-active' : 'mobile-hidden'}`}
+          className="glass-card calculator-card house-card"
           style={{
-            padding: '24px',
+            padding: '18px 14px',
+            borderRadius: '18px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             border: '2px solid #29C3BE',
             position: 'relative',
-            borderRadius: '20px',
-            background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.04) 100%)',
-            boxShadow: '0 16px 36px rgba(41, 195, 190, 0.15)'
+            background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.05) 100%)',
+            boxShadow: '0 12px 28px rgba(41, 195, 190, 0.15)'
           }}
         >
           <div style={{
             position: 'absolute',
-            top: '-12px',
-            right: '20px',
+            top: '-10px',
+            right: '12px',
             background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
             color: '#FFFFFF',
             fontWeight: 800,
-            fontSize: '0.7rem',
-            padding: '3px 12px',
-            borderRadius: '20px',
-            letterSpacing: '0.05em',
-            boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
+            fontSize: '0.625rem',
+            padding: '2px 8px',
+            borderRadius: '14px',
+            letterSpacing: '0.04em',
+            boxShadow: '0 4px 10px rgba(41, 195, 190, 0.3)'
           }}>
             RECOMMENDED ★
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <span className="badge-tag" style={{ fontSize: '0.7rem' }}><Sparkles size={12} /> PREMIUM ULTRA</span>
-              <span style={{ fontSize: '0.8rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <span className="badge-tag" style={{ fontSize: '0.675rem', padding: '2px 8px' }}><Sparkles size={11} /> PREMIUM</span>
+              <span style={{ fontSize: '0.725rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
             </div>
 
-            <h4 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#1C2677', marginBottom: '6px' }}>
+            <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1C2677', marginBottom: '4px' }}>
               {activeCategoryData.premium.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '14px' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#29C3BE' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
+              <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#29C3BE' }}>
                 {activeCategoryData.premium.priceDisplay}
               </span>
               {activeCategoryData.premium.priceNumeric && (
-                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '20px' }}>
+            <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.35, marginBottom: '12px' }}>
               {activeCategoryData.premium.description}
             </p>
 
             {/* Quick Stats Grid */}
             <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '10px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
               background: 'rgba(41, 195, 190, 0.1)',
-              padding: '14px',
-              borderRadius: '14px',
-              marginBottom: '20px',
-              fontSize: '0.8rem',
+              padding: '10px',
+              borderRadius: '12px',
+              marginBottom: '14px',
+              fontSize: '0.75rem',
               color: '#1C2677',
               fontWeight: 600
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Clock size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Users size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.professionals} Pros</span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', gridColumn: 'span 2' }}>
-                <Calendar size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
-                <span>Rec: {activeCategoryData.premium.frequency}</span>
               </div>
             </div>
 
             {/* Included Features */}
-            <div style={{ marginBottom: '16px' }}>
-              <h5 style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
-                Everything in Standard PLUS:
+            <div style={{ marginBottom: '12px' }}>
+              <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
+                STANDARD PLUS:
               </h5>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
+              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem' }}>
                 {activeCategoryData.premium.included.map((inc, i) => (
-                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#1B2236', fontWeight: 500 }}>
-                    <CheckCircle2 size={15} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
-                    <span>{inc}</span>
+                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#1B2236', fontWeight: 500 }}>
+                    <CheckCircle2 size={13} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
+                    <span style={{ lineHeight: 1.3 }}>{inc}</span>
                   </li>
                 ))}
               </ul>
@@ -384,48 +304,32 @@ export const HousePricingCalculator: React.FC = () => {
           <button
             onClick={() => handleSelectPlan('premium')}
             className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '12px' }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700 }}
           >
-            Select Premium Plan <ArrowRight size={16} />
-          </button>
-
-          <button
-            onClick={() => setMobilePlanType('standard')}
-            className="mobile-switch-plan-btn"
-            style={{ display: 'none', width: '100%', textAlign: 'center', background: 'none', border: 'none', color: '#64748B', fontWeight: 700, fontSize: '0.8rem', marginTop: '10px', cursor: 'pointer' }}
-          >
-            ← Switch to Standard Plan ({activeCategoryData.standard.priceDisplay})
+            Selected ✓
           </button>
         </div>
 
       </div>
 
       <style>{`
-        .plans-grid {
+        .house-plans-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 24px;
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
         }
 
         .category-scroll-bar::-webkit-scrollbar {
           display: none;
         }
 
-        @media (max-width: 768px) {
-          .mobile-plan-switcher {
-            display: block !important;
+        @media (max-width: 640px) {
+          .house-plans-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
           }
-          .mobile-switch-plan-btn {
-            display: block !important;
-          }
-          .plans-grid {
-            display: block !important;
-          }
-          .mobile-hidden {
-            display: none !important;
-          }
-          .mobile-active {
-            display: flex !important;
+          .house-card {
+            padding: 14px 10px !important;
           }
         }
       `}</style>

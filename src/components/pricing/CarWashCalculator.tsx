@@ -126,8 +126,8 @@ export const CarWashCalculator: React.FC = () => {
         </p>
       </div>
 
-      {/* 4 Packages Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      {/* 4 Packages 2-Column Side-by-Side Mobile Grid */}
+      <div className="car-packages-grid">
         {(['basic', 'premium', 'interior', 'complete'] as const).map((pkgKey) => {
           const pkg = activeVehicle.packages[pkgKey];
           const isSelected = selectedPkgKey === pkgKey;
@@ -135,9 +135,9 @@ export const CarWashCalculator: React.FC = () => {
             <div
               key={pkgKey}
               onClick={() => setSelectedPkgKey(pkgKey)}
-              className="glass-card"
+              className="glass-card pkg-card"
               style={{
-                padding: '20px',
+                padding: '16px 14px',
                 cursor: 'pointer',
                 border: isSelected ? '2px solid #29C3BE' : '1px solid #E2E8F0',
                 background: isSelected ? 'rgba(41, 195, 190, 0.06)' : '#FFFFFF',
@@ -149,17 +149,18 @@ export const CarWashCalculator: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
                     textTransform: 'uppercase',
-                    color: isSelected ? '#1C2677' : '#64748B'
+                    color: isSelected ? '#1C2677' : '#64748B',
+                    letterSpacing: '0.03em'
                   }}>
                     {pkg.name}
                   </span>
                   {pkgKey === 'complete' && (
-                    <span style={{ fontSize: '0.675rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '8px' }}>
+                    <span style={{ fontSize: '0.625rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
                       360° SPA
                     </span>
                   )}
@@ -168,35 +169,36 @@ export const CarWashCalculator: React.FC = () => {
                 <div style={{ fontSize: '1.6rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
                   ₹{pkg.price}
                 </div>
-                <div style={{ fontSize: '0.775rem', color: '#64748B', marginBottom: '12px' }}>
+                <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '10px', lineHeight: 1.3 }}>
                   {pkg.tagline}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.775rem', color: '#475569', marginBottom: '12px' }}>
-                  <Clock size={14} style={{ color: '#29C3BE' }} /> {pkg.duration}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: '#475569', marginBottom: '10px', fontWeight: 600 }}>
+                  <Clock size={13} style={{ color: '#29C3BE' }} /> {pkg.duration}
                 </div>
 
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', color: '#334155' }}>
+                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem', color: '#334155' }}>
                   {pkg.included.slice(0, 4).map((inc, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0 }} />
-                      <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{inc}</span>
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
+                      <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                      <span style={{ lineHeight: 1.3 }}>{inc}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div style={{ marginTop: '16px' }}>
+              <div style={{ marginTop: '14px' }}>
                 <button
                   style={{
                     width: '100%',
-                    padding: '8px',
+                    padding: '8px 6px',
                     borderRadius: '10px',
                     fontWeight: 700,
-                    fontSize: '0.825rem',
+                    fontSize: '0.8rem',
                     background: isSelected ? '#29C3BE' : 'transparent',
                     color: isSelected ? '#FFFFFF' : '#1C2677',
                     border: isSelected ? 'none' : '1px solid #1C2677',
+                    boxShadow: isSelected ? '0 4px 12px rgba(41, 195, 190, 0.3)' : 'none',
                     transition: 'all 0.2s'
                   }}
                 >
@@ -213,42 +215,65 @@ export const CarWashCalculator: React.FC = () => {
         background: '#1C2677',
         color: '#FFFFFF',
         borderRadius: '20px',
-        padding: '24px',
+        padding: '20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '20px'
+        gap: '16px'
       }}>
         <div>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#29C3BE', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
+          <div style={{ fontSize: '0.725rem', fontWeight: 700, color: '#29C3BE', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
             Selected Specification Breakdown
           </div>
-          <h4 style={{ fontSize: '1.3rem', fontWeight: 800, margin: 0, marginBottom: '6px', color: '#FFFFFF' }}>
+          <h4 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, marginBottom: '6px', color: '#FFFFFF' }}>
             {activePackage.name} for {activeVehicle.label}
           </h4>
-          <p style={{ fontSize: '0.85rem', color: '#CBD5E1', margin: 0, marginBottom: '14px', lineHeight: 1.4 }}>
+          <p style={{ fontSize: '0.825rem', color: '#CBD5E1', margin: 0, marginBottom: '12px', lineHeight: 1.4 }}>
             {activePackage.overview}
           </p>
 
-          <div style={{ display: 'flex', gap: '16px', fontSize: '0.8rem', color: '#94A3B8', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '14px', fontSize: '0.775rem', color: '#94A3B8', flexWrap: 'wrap' }}>
             <div>⏱️ Duration: <strong style={{ color: '#FFF' }}>{activePackage.duration}</strong></div>
             <div>🗓️ Frequency: <strong style={{ color: '#FFF' }}>{activePackage.frequency}</strong></div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '16px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '14px', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>Package Price</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#29C3BE' }}>₹{activePackage.price}</div>
+            <div style={{ fontSize: '0.725rem', color: '#94A3B8' }}>Package Price</div>
+            <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#29C3BE' }}>₹{activePackage.price}</div>
           </div>
-          <button onClick={handleBookCarService} className="btn-primary" style={{ padding: '12px 20px', fontSize: '0.9rem' }}>
+          <button onClick={handleBookCarService} className="btn-primary" style={{ padding: '12px 18px', fontSize: '0.875rem' }}>
             Book Car Service <ArrowRight size={16} />
           </button>
         </div>
       </div>
 
       <style>{`
+        .car-packages-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 16px;
+        }
+
         .category-scroll-bar::-webkit-scrollbar {
           display: none;
+        }
+
+        @media (max-width: 992px) {
+          .car-packages-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 10px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .car-packages-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+          }
+          .pkg-card {
+            padding: 12px 10px !important;
+          }
         }
       `}</style>
     </div>
