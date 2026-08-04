@@ -1294,56 +1294,86 @@ export const BookingWizard: React.FC = () => {
                   Step 6: Order Summary & Refundable Deposit
                 </h3>
 
-                <div style={{ background: '#F8FAFC', padding: '24px', borderRadius: '16px', marginBottom: '24px', border: '1px solid #E2E8F0' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                    <span style={{ color: '#64748B' }}>Service & Category:</span>
-                    <strong style={{ color: '#1B2236', textTransform: 'capitalize' }}>
-                      {serviceId.replace('-', ' ')} {serviceId === 'house-cleaning' ? `(${houseCategory})` : serviceId === 'car-wash' ? `(${vehicleCategory})` : `(${laundryWeight}kg - ${laundryPackage})`}
+                <div style={{ background: '#F8FAFC', padding: '18px 16px', borderRadius: '18px', marginBottom: '24px', border: '1px solid #E2E8F0' }}>
+                  
+                  {/* Row 1: Service & Category */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', paddingBottom: '10px', borderBottom: '1px solid #E2E8F0' }}>
+                    <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '120px', flexShrink: 0 }}>
+                      Service & Category:
+                    </span>
+                    <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right', textTransform: 'capitalize' }}>
+                      {serviceId.replace('-', ' ')} {serviceId === 'house-cleaning' ? `(${houseCategory.toUpperCase()})` : serviceId === 'car-wash' ? `(${vehicleCategory.toUpperCase()})` : `(${laundryWeight}kg - ${laundryPackage})`}
                     </strong>
                   </div>
 
                   {serviceId === 'laundry' && (
                     <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                        <span style={{ color: '#64748B' }}>Delivery Speed:</span>
-                        <strong style={{ color: '#1B2236', textTransform: 'capitalize' }}>{laundrySpeed === 'express' ? '⚡ Express Same Day (+₹199)' : 'Standard 2 Days (Free)'}</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '10px 0', borderBottom: '1px solid #E2E8F0' }}>
+                        <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '120px', flexShrink: 0 }}>Delivery Speed:</span>
+                        <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right', textTransform: 'capitalize' }}>{laundrySpeed === 'express' ? '⚡ Express Same Day (+₹199)' : 'Standard 2 Days (Free)'}</strong>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                        <span style={{ color: '#64748B' }}>Detergent & Care Quality:</span>
-                        <strong style={{ color: '#1B2236', textTransform: 'capitalize' }}>{laundryQuality === 'premium' ? '✨ Premium Luxury Care (+₹35/kg)' : 'Standard Care'}</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '10px 0', borderBottom: '1px solid #E2E8F0' }}>
+                        <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '120px', flexShrink: 0 }}>Detergent Quality:</span>
+                        <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right', textTransform: 'capitalize' }}>{laundryQuality === 'premium' ? '✨ Premium Luxury (+₹35/kg)' : 'Standard Care'}</strong>
                       </div>
                     </>
                   )}
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                    <span style={{ color: '#64748B' }}>Schedule:</span>
-                    <strong style={{ color: '#1B2236' }}>{formattedSelectedDate} at {selectedTimeSlot}</strong>
+                  {/* Row 2: Schedule */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '10px 0', borderBottom: '1px solid #E2E8F0' }}>
+                    <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '90px', flexShrink: 0 }}>
+                      Schedule:
+                    </span>
+                    <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right' }}>
+                      {formattedSelectedDate} at {selectedTimeSlot}
+                    </strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                    <span style={{ color: '#64748B' }}>Service Location:</span>
-                    <strong style={{ color: '#1B2236' }}>{area}, Kochi ({pincode})</strong>
+
+                  {/* Row 3: Service Location */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '10px 0', borderBottom: '1px solid #E2E8F0' }}>
+                    <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '120px', flexShrink: 0 }}>
+                      Service Location:
+                    </span>
+                    <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right' }}>
+                      {area}, Kochi ({pincode})
+                    </strong>
                   </div>
+
                   {customRequirements && (
-                    <div style={{ marginBottom: '12px', background: 'rgba(41, 195, 190, 0.1)', padding: '12px', borderRadius: '12px' }}>
-                      <span style={{ fontWeight: 700, color: '#1C2677', display: 'block', fontSize: '0.85rem' }}>Your Customised Instructions:</span>
-                      <span style={{ fontSize: '0.875rem', color: '#334155', fontStyle: 'italic' }}>"{customRequirements}"</span>
+                    <div style={{ margin: '10px 0', background: 'rgba(41, 195, 190, 0.1)', padding: '12px', borderRadius: '12px' }}>
+                      <span style={{ fontWeight: 700, color: '#1C2677', display: 'block', fontSize: '0.825rem' }}>Your Customised Instructions:</span>
+                      <span style={{ fontSize: '0.85rem', color: '#334155', fontStyle: 'italic' }}>"{customRequirements}"</span>
                     </div>
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontSize: '0.95rem' }}>
-                    <span style={{ color: '#64748B' }}>Estimated Total Invoice:</span>
-                    <strong style={{ color: '#1C2677', fontSize: '1.2rem' }}>
+
+                  {/* Row 4: Total Invoice */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', padding: '10px 0', marginBottom: '14px' }}>
+                    <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600 }}>Estimated Total Invoice:</span>
+                    <strong style={{ color: '#1C2677', fontSize: '1.25rem', fontWeight: 800 }}>
                       {isCustomHouse ? 'Quote / Inspection' : `₹${estimatedTotal}`}
                     </strong>
                   </div>
 
-                  <hr style={{ border: 'none', borderTop: '1px solid #CBD5E1', margin: '16px 0' }} />
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  {/* Highlighted Deposit Card */}
+                  <div style={{
+                    background: 'linear-gradient(135deg, rgba(41, 195, 190, 0.12) 0%, rgba(28, 38, 119, 0.06) 100%)',
+                    padding: '14px 16px',
+                    borderRadius: '14px',
+                    border: '1px solid rgba(41, 195, 190, 0.3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px'
+                  }}>
                     <div>
-                      <span style={{ fontWeight: 800, color: '#29C3BE', fontSize: '1.05rem' }}>Refundable Booking Deposit:</span>
-                      <div style={{ fontSize: '0.75rem', color: '#64748B' }}>Fully refundable upon service completion</div>
+                      <span style={{ fontWeight: 800, color: '#1C2677', fontSize: '0.875rem', display: 'block' }}>
+                        Refundable Booking Deposit:
+                      </span>
+                      <div style={{ fontSize: '0.725rem', color: '#64748B', marginTop: '2px' }}>
+                        Fully refundable upon service completion
+                      </div>
                     </div>
-                    <span style={{ fontSize: '1.75rem', fontWeight: 800, color: '#29C3BE' }}>
+                    <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#29C3BE', flexShrink: 0 }}>
                       ₹{DEMO_BOOKING_DEPOSIT}
                     </span>
                   </div>
