@@ -33,7 +33,7 @@ export const LaundryCalculator: React.FC = () => {
   const [quality, setQuality] = useState<LaundryQualityKey>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
 
-  // Accordion open states
+  // Accordion open states matching site-wide standard
   const [laundryIncOpen, setLaundryIncOpen] = useState(false);
   const [laundryExcOpen, setLaundryExcOpen] = useState(false);
 
@@ -294,7 +294,7 @@ export const LaundryCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* 6. Laundry Service Coverage Accordions (Inclusions & Exclusions) */}
+          {/* 6. Laundry Service Coverage Accordions (MIRRORING HOUSE CLEANING DESIGN PATTERN 100%) */}
           <div>
             <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'block', marginBottom: '10px' }}>
               Service Coverage & Guarantees
@@ -306,24 +306,26 @@ export const LaundryCalculator: React.FC = () => {
                 onClick={() => setLaundryIncOpen(!laundryIncOpen)}
                 style={{
                   width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: '12px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
                   background: '#ECFDF5',
                   border: '1px solid #A7F3D0',
                   color: '#047857',
                   fontWeight: 700,
-                  fontSize: '0.85rem',
+                  fontSize: '0.8rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   cursor: 'pointer'
                 }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CheckCircle2 size={16} style={{ color: '#10B981' }} />
-                  What's Included in Laundry Service (4)
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#10B981', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                    {laundryIncOpen ? '−' : '+'}
+                  </span>
+                  Included in Laundry Service (4)
                 </span>
-                <ChevronDown size={16} style={{ transform: laundryIncOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                <ChevronDown size={14} style={{ transform: laundryIncOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
               </button>
 
               <AnimatePresence>
@@ -335,15 +337,15 @@ export const LaundryCalculator: React.FC = () => {
                     transition={{ duration: 0.2 }}
                     style={{ overflow: 'hidden' }}
                   >
-                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.825rem', padding: '12px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', padding: '10px 12px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
                       {[
                         'Eco-friendly liquid detergent wash & fabric softener',
                         'Free anti-bacterial germ-kill garment misting',
                         'Wrinkle-free steam pressing & custom hanger packaging',
                         'Free doorstep pickup & delivery on orders > 2 kg'
                       ].map((inc, i) => (
-                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#334155' }}>
-                          <CheckCircle2 size={15} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#334155' }}>
+                          <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
                           <span>{inc}</span>
                         </li>
                       ))}
@@ -357,24 +359,26 @@ export const LaundryCalculator: React.FC = () => {
                 onClick={() => setLaundryExcOpen(!laundryExcOpen)}
                 style={{
                   width: '100%',
-                  padding: '10px 14px',
-                  borderRadius: '12px',
+                  padding: '8px 12px',
+                  borderRadius: '10px',
                   background: '#F8FAFC',
                   border: '1px solid #E2E8F0',
                   color: '#64748B',
                   fontWeight: 600,
-                  fontSize: '0.85rem',
+                  fontSize: '0.8rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   cursor: 'pointer'
                 }}
               >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <XCircle size={16} style={{ color: '#94A3B8' }} />
-                  What's Excluded in Laundry Service (3)
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                    {laundryExcOpen ? '−' : '+'}
+                  </span>
+                  Excluded in Laundry Service (3)
                 </span>
-                <ChevronDown size={16} style={{ transform: laundryExcOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                <ChevronDown size={14} style={{ transform: laundryExcOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
               </button>
 
               <AnimatePresence>
@@ -386,14 +390,14 @@ export const LaundryCalculator: React.FC = () => {
                     transition={{ duration: 0.2 }}
                     style={{ overflow: 'hidden' }}
                   >
-                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.825rem', padding: '12px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', padding: '10px 12px', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
                       {[
                         'Heavy genuine leather & suede jacket dry cleaning',
                         'Deep carpet, floor rug & heavy door mat washing',
                         'Chemical bleaching guarantee for old permanent dye marks'
                       ].map((exc, i) => (
-                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#64748B' }}>
-                          <XCircle size={15} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#64748B' }}>
+                          <XCircle size={14} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
                           <span>{exc}</span>
                         </li>
                       ))}

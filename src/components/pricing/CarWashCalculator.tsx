@@ -28,7 +28,7 @@ export const CarWashCalculator: React.FC = () => {
   const [selectedPkgKey, setSelectedPkgKey] = useState<'basic' | 'premium' | 'interior' | 'complete'>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
 
-  // Mobile Accordion open states
+  // Mobile Accordion open states matching House Cleaning pattern
   const [openMobilePkg, setOpenMobilePkg] = useState<string | null>(null);
   const [openMobileExcPkg, setOpenMobileExcPkg] = useState<string | null>(null);
 
@@ -190,7 +190,7 @@ export const CarWashCalculator: React.FC = () => {
                   ₹{pkg.price}
                 </div>
                 
-                {/* Reduced Description Text Size on Mobile */}
+                {/* Service Description on Mobile */}
                 <div className="pkg-desc-text" style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '10px', lineHeight: 1.35 }}>
                   {pkg.tagline}
                 </div>
@@ -204,7 +204,7 @@ export const CarWashCalculator: React.FC = () => {
                   <div style={{ marginBottom: '10px' }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', marginBottom: '4px' }}>What's Included:</div>
                     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: '#334155' }}>
-                      {pkg.included.slice(0, 4).map((inc, i) => (
+                      {pkg.included.map((inc, i) => (
                         <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                           <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
                           <span>{inc}</span>
@@ -228,7 +228,7 @@ export const CarWashCalculator: React.FC = () => {
                   )}
                 </div>
 
-                {/* MOBILE ONLY INTERACTIVE ACCORDION EXPANDABLE DRAWERS (INCLUDED & EXCLUDED) */}
+                {/* MOBILE ONLY ACCORDION EXPANDABLE DRAWERS (MIRRORING HOUSE CLEANING PATTERN 100%) */}
                 <div className="mobile-features-accordion">
                   {/* Included Accordion */}
                   <button
@@ -237,20 +237,20 @@ export const CarWashCalculator: React.FC = () => {
                       width: '100%',
                       padding: '7px 8px',
                       borderRadius: '10px',
-                      background: isSelected ? '#ECFDF5' : '#F8FAFC',
-                      border: isSelected ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
-                      color: isSelected ? '#047857' : '#475569',
+                      background: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
+                      color: '#047857',
                       fontWeight: 700,
                       fontSize: '0.725rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       cursor: 'pointer',
-                      marginBottom: isAccordionOpen ? '4px' : '4px'
+                      marginBottom: isAccordionOpen ? '6px' : '6px'
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: isSelected ? '#10B981' : '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                      <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: '#10B981', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
                         {isAccordionOpen ? '−' : '+'}
                       </span>
                       Included ({pkg.included.length})
@@ -265,7 +265,7 @@ export const CarWashCalculator: React.FC = () => {
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        style={{ overflow: 'hidden', marginBottom: '6px' }}
+                        style={{ overflow: 'hidden', marginBottom: '8px' }}
                       >
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                           {pkg.included.map((inc, i) => (
@@ -315,7 +315,7 @@ export const CarWashCalculator: React.FC = () => {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            style={{ overflow: 'hidden', marginTop: '4px' }}
+                            style={{ overflow: 'hidden', marginTop: '6px' }}
                           >
                             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                               {pkg.excluded.map((exc, i) => (
