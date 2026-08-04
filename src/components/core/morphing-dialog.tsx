@@ -48,17 +48,16 @@ export interface MorphingDialogTriggerProps {
 }
 
 export const MorphingDialogTrigger: React.FC<MorphingDialogTriggerProps> = ({ children, className, style }) => {
-  const { setIsOpen, uniqueId } = useMorphingDialog();
+  const { setIsOpen } = useMorphingDialog();
 
   return (
-    <motion.div
-      layoutId={`dialog-trigger-${uniqueId}`}
+    <div
       onClick={() => setIsOpen(true)}
       className={className}
       style={{ cursor: 'pointer', ...style }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 
@@ -72,7 +71,15 @@ export const MorphingDialogContainer: React.FC<MorphingDialogContainerProps> = (
   return (
     <AnimatePresence>
       {isOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 99999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px'
+        }}>
           {/* Backdrop Blur Overlay */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -83,7 +90,7 @@ export const MorphingDialogContainer: React.FC<MorphingDialogContainerProps> = (
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(15, 23, 42, 0.65)',
+              background: 'rgba(15, 23, 42, 0.7)',
               backdropFilter: 'blur(8px)',
               WebkitBackdropFilter: 'blur(8px)'
             }}
@@ -102,25 +109,28 @@ export interface MorphingDialogContentProps {
 }
 
 export const MorphingDialogContent: React.FC<MorphingDialogContentProps> = ({ children, className, style }) => {
-  const { uniqueId, transition } = useMorphingDialog();
+  const { transition } = useMorphingDialog();
 
   return (
     <motion.div
-      layoutId={`dialog-trigger-${uniqueId}`}
+      initial={{ opacity: 0, scale: 0.9, y: 15 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.9, y: 15 }}
       transition={transition}
       className={className}
       style={{
         position: 'relative',
-        zIndex: 10000,
-        width: '90%',
-        maxWidth: '520px',
-        maxHeight: '85vh',
+        zIndex: 100000,
+        width: 'calc(100vw - 32px)',
+        maxWidth: '480px',
+        maxHeight: '80vh',
         background: '#FFFFFF',
         borderRadius: '24px',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        boxSizing: 'border-box',
         ...style
       }}
     >
@@ -137,7 +147,7 @@ export interface MorphingDialogTitleProps {
 
 export const MorphingDialogTitle: React.FC<MorphingDialogTitleProps> = ({ children, className, style }) => {
   return (
-    <div className={className} style={{ fontWeight: 800, color: '#1C2677', fontSize: '1.25rem', ...style }}>
+    <div className={className} style={{ fontWeight: 800, color: '#1C2677', fontSize: '1.15rem', paddingRight: '28px', ...style }}>
       {children}
     </div>
   );
@@ -151,7 +161,7 @@ export interface MorphingDialogSubtitleProps {
 
 export const MorphingDialogSubtitle: React.FC<MorphingDialogSubtitleProps> = ({ children, className, style }) => {
   return (
-    <div className={className} style={{ color: '#64748B', fontSize: '0.875rem', marginTop: '4px', ...style }}>
+    <div className={className} style={{ color: '#64748B', fontSize: '0.85rem', marginTop: '4px', ...style }}>
       {children}
     </div>
   );
@@ -178,8 +188,8 @@ export const MorphingDialogClose: React.FC<{ className?: string }> = () => {
         position: 'absolute',
         top: '16px',
         right: '16px',
-        width: '36px',
-        height: '36px',
+        width: '32px',
+        height: '32px',
         borderRadius: '50%',
         background: '#F1F5F9',
         border: 'none',
@@ -191,7 +201,7 @@ export const MorphingDialogClose: React.FC<{ className?: string }> = () => {
         zIndex: 10
       }}
     >
-      <X size={18} />
+      <X size={16} />
     </button>
   );
 };
