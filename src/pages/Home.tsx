@@ -56,11 +56,11 @@ export const Home: React.FC = () => {
                 preset="reveal-3d"
                 viewport={{ once: false, amount: 0.25 }}
                 style={{
-                  fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+                  fontSize: 'clamp(1.85rem, 4.5vw, 3.5rem)',
                   fontWeight: 800,
-                  lineHeight: 1.15,
+                  lineHeight: 1.2,
                   color: '#1C2677',
-                  marginBottom: '20px',
+                  marginBottom: '16px',
                   letterSpacing: '-0.03em',
                   justifyContent: 'center'
                 }}
@@ -78,12 +78,12 @@ export const Home: React.FC = () => {
               </TextEffect>
 
               <p style={{
-                fontSize: '1.2rem',
+                fontSize: '0.95rem',
                 color: '#475569',
                 lineHeight: 1.6,
-                marginBottom: '32px',
+                marginBottom: '28px',
                 maxWidth: '680px',
-                margin: '0 auto 32px auto'
+                margin: '0 auto 28px auto'
               }}>
                 Book professional deep home cleaning, mobile car wash detailing, and weight-based laundry online. Transparent pricing, trained specialists & instant booking.
               </p>
