@@ -22,10 +22,29 @@ const SERVICEABLE_LOCATIONS = [
   { id: 'Aluva & Angamaly', name: 'Aluva & Angamaly' }
 ];
 
-export const HousePricingCalculator: React.FC = () => {
+interface HousePricingCalculatorProps {
+  initialCategory?: HouseCategoryKey;
+  selectedPlan?: 'standard' | 'premium';
+  onSelectPlan?: (planType: 'standard' | 'premium') => void;
+  hideHeader?: boolean;
+}
+
+export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
+  initialCategory = '2-bhk',
+  selectedPlan: propSelectedPlan,
+  onSelectPlan,
+  hideHeader = false
+}) => {
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
+  const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>(initialCategory);
   const [location, setLocation] = useState<string>('Kakkanad');
+
+  // React to initialCategory changes
+  React.useEffect(() => {
+    if (initialCategory) {
+      setSelectedCategory(initialCategory);
+    }
+  }, [initialCategory]);
 
   // Mobile Accordion states
   const [stdIncOpen, setStdIncOpen] = useState(false);
@@ -36,100 +55,122 @@ export const HousePricingCalculator: React.FC = () => {
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
 
   const handleSelectPlan = (planType: 'standard' | 'premium') => {
-    navigate(`/book?service=house-cleaning&category=${selectedCategory}&plan=${planType}&location=${encodeURIComponent(location)}&step=4`);
+    if (onSelectPlan) {
+      onSelectPlan(planType);
+    } else {
+      navigate(`/book?service=house-cleaning&category=${selectedCategory}&plan=${planType}&location=${encodeURIComponent(location)}&step=4`);
+    }
+  };
+
+  const locationRef = React.useRef<HTMLDivElement>(null);
+
+  const handleCategoryClick = (catId: HouseCategoryKey) => {
+    setSelectedCategory(catId);
+    if (window.innerWidth <= 992 && locationRef.current) {
+      setTimeout(() => {
+        locationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Category Pills Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          overflowX: 'auto',
-          background: '#FFFFFF',
-          padding: '8px 12px',
-          borderRadius: '18px',
-          boxShadow: '0 4px 16px rgba(27, 34, 54, 0.05)',
-          border: '1px solid #E2E8F0',
-          WebkitOverflowScrolling: 'touch',
-          scrollbarWidth: 'none'
-        }}
-        className="category-scroll-bar"
-      >
-        {HOUSE_CATEGORIES.map((cat) => (
-          <button
-            key={cat.id}
-            onClick={() => setSelectedCategory(cat.id)}
+      {!hideHeader && (
+        <>
+          {/* Category Pills Bar */}
+          <div
             style={{
-              padding: '8px 16px',
-              borderRadius: '12px',
-              fontWeight: 700,
-              fontSize: '0.875rem',
-              background: selectedCategory === cat.id ? '#1C2677' : 'transparent',
-              color: selectedCategory === cat.id ? '#FFFFFF' : '#475569',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              boxShadow: selectedCategory === cat.id ? '0 4px 12px rgba(28, 38, 119, 0.25)' : 'none'
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              overflowX: 'auto',
+              background: '#FFFFFF',
+              padding: '8px 12px',
+              borderRadius: '18px',
+              boxShadow: '0 4px 16px rgba(27, 34, 54, 0.05)',
+              border: '1px solid #E2E8F0',
+              WebkitOverflowScrolling: 'touch',
+              scrollbarWidth: 'none'
+            }}
+            className="category-scroll-bar"
+          >
+            {HOUSE_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => handleCategoryClick(cat.id)}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '12px',
+                  fontWeight: 700,
+                  fontSize: '0.875rem',
+                  background: selectedCategory === cat.id ? '#1C2677' : 'transparent',
+                  color: selectedCategory === cat.id ? '#FFFFFF' : '#475569',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  boxShadow: selectedCategory === cat.id ? '0 4px 12px rgba(28, 38, 119, 0.25)' : 'none'
+                }}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Location Selector Bar */}
+          <div
+            ref={locationRef}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: '#F8FAFC',
+              padding: '10px 16px',
+              borderRadius: '14px',
+              border: '1px solid #E2E8F0',
+              flexWrap: 'wrap',
+              gap: '8px'
             }}
           >
-            {cat.label}
-          </button>
-        ))}
-      </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700, color: '#1C2677' }}>
+              <MapPin size={16} style={{ color: '#29C3BE' }} />
+              <span>Service Location in Kochi:</span>
+            </div>
+            <select
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '10px',
+                border: '1px solid #CBD5E1',
+                background: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.825rem',
+                color: '#1C2677',
+                cursor: 'pointer',
+                outline: 'none'
+              }}
+            >
+              {SERVICEABLE_LOCATIONS.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  📍 {loc.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {/* Location Selector Bar */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        background: '#F8FAFC',
-        padding: '10px 16px',
-        borderRadius: '14px',
-        border: '1px solid #E2E8F0',
-        flexWrap: 'wrap',
-        gap: '8px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 700, color: '#1C2677' }}>
-          <MapPin size={16} style={{ color: '#29C3BE' }} />
-          <span>Service Location in Kochi:</span>
-        </div>
-        <select
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          style={{
-            padding: '6px 12px',
-            borderRadius: '10px',
-            border: '1px solid #CBD5E1',
-            background: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: '0.825rem',
-            color: '#1C2677',
-            cursor: 'pointer',
-            outline: 'none'
-          }}
-        >
-          {SERVICEABLE_LOCATIONS.map((loc) => (
-            <option key={loc.id} value={loc.id}>
-              📍 {loc.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Selected Category Header Info */}
-      <div style={{ textAlign: 'center', margin: '0' }}>
-        <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1C2677', margin: 0 }}>
-          {activeCategoryData.label} House Cleaning Plans
-        </h3>
-        <p style={{ color: '#64748B', fontSize: '0.85rem', margin: '4px 0 0 0' }}>
-          {activeCategoryData.description} ({activeCategoryData.sqftRange})
-        </p>
-      </div>
+          {/* Selected Category Header Info */}
+          <div style={{ textAlign: 'center', margin: '0' }}>
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1C2677', margin: 0 }}>
+              {activeCategoryData.label} House Cleaning Plans
+            </h3>
+            <p style={{ color: '#64748B', fontSize: '0.85rem', margin: '4px 0 0 0' }}>
+              {activeCategoryData.description} ({activeCategoryData.sqftRange})
+            </p>
+          </div>
+        </>
+      )}
 
       {/* 2-Column Side-by-Side Cards Grid */}
       <div className="house-plans-grid">
@@ -334,10 +375,17 @@ export const HousePricingCalculator: React.FC = () => {
 
           <button
             onClick={() => handleSelectPlan('standard')}
-            className="btn-outline"
+            className={propSelectedPlan === 'standard' ? 'btn-primary' : 'btn-outline'}
             style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '10px 8px', fontSize: '0.85rem' }}
           >
-            Select Standard Plan
+            {propSelectedPlan === 'standard' ? (
+              'Selected ✓'
+            ) : (
+              <>
+                <span className="hide-mobile">Select Standard Plan</span>
+                <span className="show-mobile">Select</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -560,10 +608,17 @@ export const HousePricingCalculator: React.FC = () => {
 
           <button
             onClick={() => handleSelectPlan('premium')}
-            className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '12px' }}
+            className={propSelectedPlan === 'premium' ? 'btn-primary' : 'btn-outline'}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '12px', fontSize: '0.85rem' }}
           >
-            Select Premium Plan
+            {propSelectedPlan === 'premium' ? (
+              'Selected ✓'
+            ) : (
+              <>
+                <span className="hide-mobile">Select Premium Plan</span>
+                <span className="show-mobile">Select</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -581,14 +636,32 @@ export const HousePricingCalculator: React.FC = () => {
           display: none;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 992px) {
+          .hide-mobile {
+            display: none !important;
+          }
+          .show-mobile {
+            display: inline !important;
+          }
+        }
+
+        @media (min-width: 993px) {
+          .hide-mobile {
+            display: inline !important;
+          }
+          .show-mobile {
+            display: none !important;
+          }
+        }
+
+        @media (max-width: 992px) {
           .house-plans-grid {
             grid-template-columns: 1fr 1fr !important;
-            gap: 8px !important;
+            gap: 6px !important;
             align-items: flex-start !important;
           }
           .house-card {
-            padding: 12px 10px !important;
+            padding: 10px 8px !important;
           }
 
           /* Header Badge Scaling */

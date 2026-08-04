@@ -25,13 +25,33 @@ const SERVICEABLE_LOCATIONS = [
   { id: 'Aluva & Angamaly', name: 'Aluva & Angamaly', zone: 'Airport Highway' }
 ];
 
-export const LaundryCalculator: React.FC = () => {
+interface LaundryCalculatorProps {
+  initialWeight?: number;
+  selectedPackage?: LaundryPackageKey;
+  onSelectPackage?: (pkgKey: LaundryPackageKey) => void;
+  hideHeader?: boolean;
+}
+
+export const LaundryCalculator: React.FC<LaundryCalculatorProps> = ({
+  initialWeight = 5,
+  selectedPackage: propSelectedPackage,
+  onSelectPackage,
+  hideHeader = false
+}) => {
   const navigate = useNavigate();
-  const [weightKg, setWeightKg] = useState<number>(5);
-  const [pkg, setPkg] = useState<LaundryPackageKey>('wash-iron');
+  const [weightKg, setWeightKg] = useState<number>(initialWeight);
+  const [pkg, setPkg] = useState<LaundryPackageKey>(propSelectedPackage || 'wash-iron');
   const [speed, setSpeed] = useState<LaundrySpeedKey>('normal');
   const [quality, setQuality] = useState<LaundryQualityKey>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
+
+  React.useEffect(() => {
+    if (initialWeight) setWeightKg(initialWeight);
+  }, [initialWeight]);
+
+  React.useEffect(() => {
+    if (propSelectedPackage) setPkg(propSelectedPackage);
+  }, [propSelectedPackage]);
 
   // Accordion open states matching site-wide standard
   const [laundryIncOpen, setLaundryIncOpen] = useState(false);
@@ -39,34 +59,41 @@ export const LaundryCalculator: React.FC = () => {
 
   const calculation = calculateLaundryPrice(weightKg, pkg, speed, quality);
 
+  const handleSelectPkg = (newPkg: LaundryPackageKey) => {
+    setPkg(newPkg);
+    if (onSelectPackage) onSelectPackage(newPkg);
+  };
+
   const handleBookNow = () => {
     navigate(`/book?service=laundry&weight=${weightKg}&pkg=${pkg}&speed=${speed}&quality=${quality}&location=${encodeURIComponent(location)}&step=4`);
   };
 
   return (
     <div className="glass-card laundry-calculator-card" style={{ padding: '24px', borderRadius: '24px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
-        <div style={{
-          width: '44px',
-          height: '44px',
-          borderRadius: '14px',
-          background: 'rgba(245, 158, 11, 0.15)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#F59E0B'
-        }}>
-          <Scale size={24} />
+      {!hideHeader && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+          <div style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '12px',
+            background: 'rgba(245, 158, 11, 0.15)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#F59E0B'
+          }}>
+            <Scale size={24} />
+          </div>
+          <div>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#1B2236' }}>
+              Interactive Laundry Price Estimator
+            </h3>
+            <p style={{ fontSize: '0.875rem', color: '#64748B', margin: 0 }}>
+              Adjust weight, package type, delivery speed, fabric care tier, and location for instant quote.
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0, color: '#1B2236' }}>
-            Interactive Laundry Price Estimator
-          </h3>
-          <p style={{ fontSize: '0.875rem', color: '#64748B', margin: 0 }}>
-            Adjust weight, package type, delivery speed, fabric care tier, and location for instant quote.
-          </p>
-        </div>
-      </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '32px' }} className="laundry-calc-grid">
         {/* Left Column: Interactive Inputs */}
@@ -190,7 +217,7 @@ export const LaundryCalculator: React.FC = () => {
               ].map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setPkg(item.id as LaundryPackageKey)}
+                  onClick={() => handleSelectPkg(item.id as LaundryPackageKey)}
                   style={{
                     padding: '12px',
                     borderRadius: '14px',

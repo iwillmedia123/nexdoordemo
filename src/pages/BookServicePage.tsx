@@ -10,7 +10,7 @@ export const BookServicePage: React.FC = () => {
           <h1 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#1C2677', marginTop: '8px' }}>
             Book Your Service Online
           </h1>
-          <p style={{ color: '#64748B', fontSize: '1rem' }}>
+          <p className="hide-mobile" style={{ color: '#64748B', fontSize: '1rem' }}>
             Configure your cleaning scope, pick arrival date & time slot, and confirm with refundable deposit.
           </p>
         </div>

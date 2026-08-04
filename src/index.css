@@ -47,6 +47,24 @@ body {
   line-height: 1.6;
 }
 
+@media (max-width: 992px) {
+  .hide-mobile {
+    display: none !important;
+  }
+  .show-mobile {
+    display: inline !important;
+  }
+}
+
+@media (min-width: 993px) {
+  .hide-mobile {
+    display: inline !important;
+  }
+  .show-mobile {
+    display: none !important;
+  }
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
   color: var(--color-text-primary);

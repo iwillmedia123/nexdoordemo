@@ -5,17 +5,12 @@ import {
   Home as HomeIcon,
   Car,
   Shirt,
-  Clock,
   CheckCircle2,
-  XCircle,
-  Users,
   ArrowRight,
   ArrowLeft,
   CreditCard,
-  Sparkles,
   FileText,
   AlertCircle,
-  Zap,
   Truck,
   Scale,
   ChevronLeft,
@@ -24,6 +19,9 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { RefundableBanner } from '../common/RefundableBanner';
+import { HousePricingCalculator } from '../pricing/HousePricingCalculator';
+import { CarWashCalculator } from '../pricing/CarWashCalculator';
+import { LaundryCalculator } from '../pricing/LaundryCalculator';
 import { HOUSE_CATEGORIES, VEHICLE_CATEGORIES } from '../../data/categories';
 import { calculateLaundryPrice, DEMO_BOOKING_DEPOSIT } from '../../data/pricing';
 import type { ServiceId, HouseCategoryKey, VehicleCategoryKey, LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
@@ -54,8 +52,8 @@ export const BookingWizard: React.FC = () => {
 
   const [laundryWeight, setLaundryWeight] = useState<number>(Number(searchParams.get('weight')) || 5);
   const [laundryPackage, setLaundryPackage] = useState<LaundryPackageKey>((searchParams.get('pkg') as LaundryPackageKey) || 'wash-iron');
-  const [laundrySpeed, setLaundrySpeed] = useState<LaundrySpeedKey>((searchParams.get('speed') as LaundrySpeedKey) || 'normal');
-  const [laundryQuality, setLaundryQuality] = useState<LaundryQualityKey>((searchParams.get('quality') as LaundryQualityKey) || 'premium');
+  const [laundrySpeed] = useState<LaundrySpeedKey>((searchParams.get('speed') as LaundrySpeedKey) || 'normal');
+  const [laundryQuality] = useState<LaundryQualityKey>((searchParams.get('quality') as LaundryQualityKey) || 'premium');
 
   // Date & Time Scheduling State
   const initialDate = new Date(2026, 7, 3); // Default 3 August 2026
@@ -74,6 +72,49 @@ export const BookingWizard: React.FC = () => {
   // Booking completion state
   const [isSuccess, setIsSuccess] = useState(false);
   const [bookingRef, setBookingRef] = useState('');
+
+  const wizardLocationRef = React.useRef<HTMLDivElement>(null);
+  const timeSlotsRef = React.useRef<HTMLDivElement>(null);
+  const footerNavRef = React.useRef<HTMLDivElement>(null);
+
+  const mobileAutoSlide = (targetRef: React.RefObject<HTMLDivElement | null>) => {
+    if (window.innerWidth <= 992 && targetRef.current) {
+      setTimeout(() => {
+        targetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  };
+
+  const handleServiceSelect = (sId: ServiceId) => {
+    setServiceId(sId);
+    mobileAutoSlide(wizardLocationRef);
+  };
+
+  const handleLocationSelect = (locName: string, locPincode: string) => {
+    setArea(locName);
+    setPincode(locPincode);
+    mobileAutoSlide(footerNavRef);
+  };
+
+  const handleCategorySelect = (setter: (val: any) => void, val: any) => {
+    setter(val);
+    mobileAutoSlide(footerNavRef);
+  };
+
+  const handlePlanSelect = (setter: (val: any) => void, val: any) => {
+    setter(val);
+    mobileAutoSlide(footerNavRef);
+  };
+
+  const handleDateSelect = (cellDate: Date) => {
+    setSelectedDateObj(cellDate);
+    mobileAutoSlide(timeSlotsRef);
+  };
+
+  const handleTimeSlotSelect = (slot: string) => {
+    setSelectedTimeSlot(slot);
+    mobileAutoSlide(footerNavRef);
+  };
 
   // Scroll to top of wizard on step change
   React.useEffect(() => {
@@ -238,8 +279,21 @@ export const BookingWizard: React.FC = () => {
   return (
     <div style={{ maxWidth: '1020px', margin: '0 auto' }}>
       {/* Wizard Header Progress Bar (6 Steps) */}
-      <div style={{ marginBottom: '32px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+      <div style={{ marginBottom: '24px' }}>
+        <div
+          className="category-scroll-bar"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '12px',
+            overflowX: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            scrollbarWidth: 'none',
+            paddingBottom: '4px',
+            gap: '12px'
+          }}
+        >
           {stepsList.map((s) => (
             <div
               key={s.num}
@@ -249,7 +303,9 @@ export const BookingWizard: React.FC = () => {
                 alignItems: 'center',
                 gap: '6px',
                 cursor: s.num < step ? 'pointer' : 'default',
-                opacity: s.num <= step ? 1 : 0.4
+                opacity: s.num <= step ? 1 : 0.4,
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
               }}
             >
               <div style={{
@@ -262,11 +318,12 @@ export const BookingWizard: React.FC = () => {
                 fontSize: '0.8rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center'
+                justifyContent: 'center',
+                flexShrink: 0
               }}>
                 {s.num < step ? '✓' : s.num}
               </div>
-              <span style={{ fontSize: '0.8rem', fontWeight: s.num === step ? 700 : 500, color: '#1B2236' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: s.num === step ? 700 : 500, color: '#1B2236', whiteSpace: 'nowrap' }}>
                 {s.title}
               </span>
             </div>
@@ -285,13 +342,15 @@ export const BookingWizard: React.FC = () => {
         </div>
       </div>
 
-      {/* Prominent Refundable Deposit Banner */}
-      <div style={{ marginBottom: '24px' }}>
-        <RefundableBanner variant="compact" />
-      </div>
+      {/* Prominent Refundable Deposit Banner - SHOWN ONLY ON STEP 6 PAYMENT */}
+      {step === 6 && (
+        <div style={{ marginBottom: '24px' }}>
+          <RefundableBanner variant="compact" />
+        </div>
+      )}
 
       {/* Main Wizard Card */}
-      <div className="glass-card" style={{ padding: '36px', borderRadius: '24px' }}>
+      <div className="glass-card booking-main-card" style={{ padding: '36px', borderRadius: '24px' }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -319,7 +378,7 @@ export const BookingWizard: React.FC = () => {
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
                     <div
-                      onClick={() => setServiceId('house-cleaning')}
+                      onClick={() => handleServiceSelect('house-cleaning')}
                       style={{
                         padding: '20px',
                         borderRadius: '20px',
@@ -336,7 +395,7 @@ export const BookingWizard: React.FC = () => {
                     </div>
 
                     <div
-                      onClick={() => setServiceId('car-wash')}
+                      onClick={() => handleServiceSelect('car-wash')}
                       style={{
                         padding: '20px',
                         borderRadius: '20px',
@@ -353,7 +412,7 @@ export const BookingWizard: React.FC = () => {
                     </div>
 
                     <div
-                      onClick={() => setServiceId('laundry')}
+                      onClick={() => handleServiceSelect('laundry')}
                       style={{
                         padding: '20px',
                         borderRadius: '20px',
@@ -372,7 +431,7 @@ export const BookingWizard: React.FC = () => {
                 </div>
 
                 {/* 2. Serviceable Location Picker */}
-                <div>
+                <div ref={wizardLocationRef}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <MapPin size={20} style={{ color: '#29C3BE' }} />
                     <label style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1C2677' }}>
@@ -389,10 +448,7 @@ export const BookingWizard: React.FC = () => {
                       return (
                         <div
                           key={loc.id}
-                          onClick={() => {
-                            setArea(loc.name);
-                            setPincode(loc.pincode);
-                          }}
+                          onClick={() => handleLocationSelect(loc.name, loc.pincode)}
                           style={{
                             padding: '16px 20px',
                             borderRadius: '16px',
@@ -445,7 +501,7 @@ export const BookingWizard: React.FC = () => {
                       {HOUSE_CATEGORIES.map((cat) => (
                         <div
                           key={cat.id}
-                          onClick={() => setHouseCategory(cat.id)}
+                          onClick={() => handleCategorySelect(setHouseCategory, cat.id)}
                           style={{
                             padding: '20px',
                             borderRadius: '16px',
@@ -474,7 +530,7 @@ export const BookingWizard: React.FC = () => {
                     {VEHICLE_CATEGORIES.map((veh) => (
                       <div
                         key={veh.id}
-                        onClick={() => setVehicleCategory(veh.id)}
+                        onClick={() => handleCategorySelect(setVehicleCategory, veh.id)}
                         style={{
                           padding: '18px',
                           borderRadius: '16px',
@@ -508,7 +564,7 @@ export const BookingWizard: React.FC = () => {
                       max={20}
                       step={1}
                       value={laundryWeight}
-                      onChange={(e) => setLaundryWeight(Number(e.target.value))}
+                      onChange={(e) => handleCategorySelect(setLaundryWeight, Number(e.target.value))}
                       style={{
                         width: '100%',
                         accentColor: '#29C3BE',
@@ -523,7 +579,7 @@ export const BookingWizard: React.FC = () => {
                       {[1, 2, 3, 5, 10, 15, 20].map((w) => (
                         <button
                           key={w}
-                          onClick={() => setLaundryWeight(w)}
+                          onClick={() => handleCategorySelect(setLaundryWeight, w)}
                           style={{
                             padding: '10px 20px',
                             borderRadius: '14px',
@@ -576,472 +632,30 @@ export const BookingWizard: React.FC = () => {
                 </div>
 
                 {serviceId === 'house-cleaning' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
-                    
-                    {/* Standard Plan Details */}
-                    <div
-                      onClick={() => setHousePlan('standard')}
-                      style={{
-                        padding: '28px',
-                        borderRadius: '20px',
-                        border: housePlan === 'standard' ? '2.5px solid #29C3BE' : '1px solid #E2E8F0',
-                        background: housePlan === 'standard' ? 'rgba(41, 195, 190, 0.06)' : '#FFFFFF',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        boxShadow: housePlan === 'standard' ? '0 8px 24px rgba(41, 195, 190, 0.15)' : 'none',
-                        transition: 'all 0.25s'
-                      }}
-                    >
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                          <span className="badge-secondary">STANDARD PLAN</span>
-                          <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1C2677' }}>
-                            {activeHouseCat.standard.priceDisplay}
-                          </span>
-                        </div>
-
-                        <h4 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1B2236', marginBottom: '6px' }}>
-                          {activeHouseCat.standard.name}
-                        </h4>
-                        <p style={{ fontSize: '0.875rem', color: '#64748B', marginBottom: '16px', lineHeight: 1.5 }}>
-                          {activeHouseCat.standard.description}
-                        </p>
-
-                        <div style={{ display: 'flex', gap: '14px', fontSize: '0.8rem', color: '#475569', background: '#F8FAFC', padding: '10px 14px', borderRadius: '12px', marginBottom: '20px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Clock size={14} style={{ color: '#29C3BE' }} /> {activeHouseCat.standard.duration}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Users size={14} style={{ color: '#29C3BE' }} /> {activeHouseCat.standard.professionals} Staff
-                          </div>
-                        </div>
-
-                        {/* Detailed Inclusions */}
-                        <div style={{ marginBottom: '16px' }}>
-                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
-                            ✓ What's Included ({activeHouseCat.standard.included.length} items):
-                          </div>
-                          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
-                            {activeHouseCat.standard.included.map((inc, i) => (
-                              <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#334155' }}>
-                                <CheckCircle2 size={16} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                                <span>{inc}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Detailed Exclusions */}
-                        {activeHouseCat.standard.excluded.length > 0 && (
-                          <div style={{ marginBottom: '20px' }}>
-                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
-                              ✕ What's Excluded ({activeHouseCat.standard.excluded.length} items):
-                            </div>
-                            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                              {activeHouseCat.standard.excluded.map((exc, i) => (
-                                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#94A3B8' }}>
-                                  <XCircle size={15} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                                  <span>{exc}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-
-                      <button style={{
-                        width: '100%',
-                        padding: '12px',
-                        borderRadius: '12px',
-                        fontWeight: 700,
-                        fontSize: '0.9rem',
-                        background: housePlan === 'standard' ? '#29C3BE' : 'transparent',
-                        color: housePlan === 'standard' ? '#FFFFFF' : '#1C2677',
-                        border: housePlan === 'standard' ? 'none' : '1px solid #1C2677'
-                      }}>
-                        {housePlan === 'standard' ? '✓ Standard Selected' : 'Select Standard'}
-                      </button>
-                    </div>
-
-                    {/* Premium Plan Details */}
-                    <div
-                      onClick={() => setHousePlan('premium')}
-                      style={{
-                        padding: '28px',
-                        borderRadius: '20px',
-                        border: housePlan === 'premium' ? '2.5px solid #29C3BE' : '1px solid #E2E8F0',
-                        background: housePlan === 'premium' ? 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.08) 100%)' : '#FFFFFF',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        boxShadow: housePlan === 'premium' ? '0 12px 32px rgba(41, 195, 190, 0.2)' : 'none',
-                        transition: 'all 0.25s',
-                        position: 'relative'
-                      }}
-                    >
-                      <div style={{ position: 'absolute', top: '-12px', right: '20px', background: '#29C3BE', color: '#FFF', fontSize: '0.7rem', fontWeight: 800, padding: '3px 12px', borderRadius: '12px' }}>
-                        RECOMMENDED ★
-                      </div>
-
-                      <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                          <span className="badge-tag"><Sparkles size={14} /> PREMIUM ULTRA</span>
-                          <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#29C3BE' }}>
-                            {activeHouseCat.premium.priceDisplay}
-                          </span>
-                        </div>
-
-                        <h4 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1C2677', marginBottom: '6px' }}>
-                          {activeHouseCat.premium.name}
-                        </h4>
-                        <p style={{ fontSize: '0.875rem', color: '#475569', marginBottom: '16px', lineHeight: 1.5 }}>
-                          {activeHouseCat.premium.description}
-                        </p>
-
-                        <div style={{ display: 'flex', gap: '14px', fontSize: '0.8rem', color: '#1C2677', background: 'rgba(41, 195, 190, 0.12)', padding: '10px 14px', borderRadius: '12px', marginBottom: '20px', fontWeight: 600 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Clock size={14} style={{ color: '#29C3BE' }} /> {activeHouseCat.premium.duration}
-                          </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <Users size={14} style={{ color: '#29C3BE' }} /> {activeHouseCat.premium.professionals} Staff
-                          </div>
-                        </div>
-
-                        {/* Detailed Inclusions */}
-                        <div style={{ marginBottom: '16px' }}>
-                          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
-                            ✓ What's Included ({activeHouseCat.premium.included.length} items):
-                          </div>
-                          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.85rem' }}>
-                            {activeHouseCat.premium.included.map((inc, i) => (
-                              <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#1B2236', fontWeight: 500 }}>
-                                <CheckCircle2 size={16} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
-                                <span>{inc}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        {/* Detailed Exclusions */}
-                        {activeHouseCat.premium.excluded.length > 0 && (
-                          <div style={{ marginBottom: '20px' }}>
-                            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '8px', letterSpacing: '0.05em' }}>
-                              ✕ What's Excluded ({activeHouseCat.premium.excluded.length} items):
-                            </div>
-                            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                              {activeHouseCat.premium.excluded.map((exc, i) => (
-                                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#94A3B8' }}>
-                                  <XCircle size={15} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                                  <span>{exc}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-
-                      <button style={{
-                        width: '100%',
-                        padding: '12px',
-                        borderRadius: '12px',
-                        fontWeight: 700,
-                        fontSize: '0.9rem',
-                        background: housePlan === 'premium' ? '#29C3BE' : 'transparent',
-                        color: housePlan === 'premium' ? '#FFFFFF' : '#1C2677',
-                        border: housePlan === 'premium' ? 'none' : '1px solid #1C2677'
-                      }}>
-                        {housePlan === 'premium' ? '✓ Premium Selected' : 'Select Premium'}
-                      </button>
-                    </div>
-
-                  </div>
+                  <HousePricingCalculator
+                    initialCategory={houseCategory}
+                    selectedPlan={housePlan}
+                    onSelectPlan={(plan) => handlePlanSelect(setHousePlan, plan)}
+                    hideHeader={true}
+                  />
                 )}
 
-                {/* Car Wash Package Specification Details */}
                 {serviceId === 'car-wash' && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
-                    {(['basic', 'premium', 'interior', 'complete'] as const).map((pKey) => {
-                      const pkgItem = activeVehicle.packages[pKey];
-                      const isSelected = carPackage === pKey;
-                      return (
-                        <div
-                          key={pKey}
-                          onClick={() => setCarPackage(pKey)}
-                          style={{
-                            padding: '24px',
-                            borderRadius: '20px',
-                            border: isSelected ? '2.5px solid #29C3BE' : '1px solid #E2E8F0',
-                            background: isSelected ? 'rgba(41, 195, 190, 0.08)' : '#FFFFFF',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between',
-                            boxShadow: isSelected ? '0 8px 24px rgba(41, 195, 190, 0.15)' : 'none',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                              <h4 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1C2677' }}>{pkgItem.name}</h4>
-                              <span style={{ fontSize: '1.4rem', fontWeight: 800, color: '#29C3BE' }}>₹{pkgItem.price}</span>
-                            </div>
-                            <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '16px', lineHeight: 1.45 }}>{pkgItem.overview}</p>
-                            
-                            {/* Detailed Inclusions */}
-                            <div style={{ marginBottom: '12px' }}>
-                              <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.04em' }}>
-                                ✓ Included ({pkgItem.included.length} items):
-                              </div>
-                              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                                {pkgItem.included.map((inc, i) => (
-                                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#334155' }}>
-                                    <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                                    <span>{inc}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-
-                            {/* Detailed Exclusions */}
-                            {pkgItem.excluded && pkgItem.excluded.length > 0 && (
-                              <div style={{ marginBottom: '16px' }}>
-                                <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.04em' }}>
-                                  ✕ Excluded ({pkgItem.excluded.length} items):
-                                </div>
-                                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                                  {pkgItem.excluded.map((exc, i) => (
-                                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#94A3B8' }}>
-                                      <XCircle size={14} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                                      <span>{exc}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                          </div>
-
-                          <button style={{
-                            width: '100%',
-                            padding: '10px',
-                            borderRadius: '10px',
-                            fontWeight: 700,
-                            fontSize: '0.85rem',
-                            background: isSelected ? '#29C3BE' : 'transparent',
-                            color: isSelected ? '#FFFFFF' : '#1C2677',
-                            border: isSelected ? 'none' : '1px solid #1C2677'
-                          }}>
-                            {isSelected ? '✓ Package Selected' : 'Select Package'}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <CarWashCalculator
+                    initialVehicle={vehicleCategory}
+                    selectedPackage={carPackage}
+                    onSelectPackage={(pkg) => handlePlanSelect(setCarPackage, pkg)}
+                    hideHeader={true}
+                  />
                 )}
 
-                {/* Laundry Package Specification Details & Additional Options */}
                 {serviceId === 'laundry' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                    {/* 1. Main Package Cards */}
-                    <div>
-                      <label style={{ fontWeight: 800, fontSize: '1rem', color: '#1C2677', display: 'block', marginBottom: '12px' }}>
-                        Select Laundry Service Package
-                      </label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-                        {[
-                          {
-                            id: 'laundry-only',
-                            label: 'Laundry Only',
-                            desc: 'Wash & Tumble Dry only',
-                            included: ['Commercial drum wash', 'Hypoallergenic detergent', 'Full moisture extraction'],
-                            excluded: ['Steam pressing / iron finish', 'Stain bleaching for old dye marks']
-                          },
-                          {
-                            id: 'wash-iron',
-                            label: 'Wash + Iron',
-                            desc: 'Wash, Tumble Dry & Steam Press',
-                            included: ['All Laundry Only features', 'High-pressure crisp steam iron', 'Hanger / Folded packaging'],
-                            excluded: ['Genuine leather / suede dry wash', 'Chemical bleaching for permanent dye']
-                          },
-                          {
-                            id: 'iron-only',
-                            label: 'Iron Only',
-                            desc: 'Crisp Steam Pressing',
-                            included: ['Professional steam pressing', 'Crease protection', 'Delicate fabric care'],
-                            excluded: ['Washing / tumble drying', 'Heavy rug / carpet cleaning']
-                          },
-                          {
-                            id: 'dry-cleaning',
-                            label: 'Dry Cleaning',
-                            desc: 'Organic Solvent Care',
-                            included: ['Non-aqueous solvent wash', 'Stain pre-treatment', 'Silk/Velvet/Suit specialist care'],
-                            excluded: ['Major garment tailoring repair', 'Chemical color restoration']
-                          }
-                        ].map((lItem) => {
-                          const isSelected = laundryPackage === lItem.id;
-                          return (
-                            <div
-                              key={lItem.id}
-                              onClick={() => setLaundryPackage(lItem.id as LaundryPackageKey)}
-                              style={{
-                                padding: '24px',
-                                borderRadius: '20px',
-                                border: isSelected ? '2.5px solid #29C3BE' : '1px solid #E2E8F0',
-                                background: isSelected ? 'rgba(41, 195, 190, 0.08)' : '#FFFFFF',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                justifyContent: 'space-between',
-                                boxShadow: isSelected ? '0 8px 24px rgba(41, 195, 190, 0.15)' : 'none',
-                                transition: 'all 0.2s'
-                              }}
-                            >
-                              <div>
-                                <h4 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1C2677', marginBottom: '4px' }}>{lItem.label}</h4>
-                                <p style={{ fontSize: '0.85rem', color: '#64748B', marginBottom: '16px' }}>{lItem.desc}</p>
-                                
-                                {/* Detailed Inclusions */}
-                                <div style={{ marginBottom: '12px' }}>
-                                  <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#10B981', textTransform: 'uppercase', marginBottom: '6px' }}>
-                                    ✓ Included:
-                                  </div>
-                                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem' }}>
-                                    {lItem.included.map((inc, i) => (
-                                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#334155' }}>
-                                        <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                                        <span>{inc}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-
-                                {/* Detailed Exclusions */}
-                                <div>
-                                  <div style={{ fontSize: '0.775rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '6px' }}>
-                                    ✕ Excluded:
-                                  </div>
-                                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.825rem', marginBottom: '16px' }}>
-                                    {lItem.excluded.map((exc, i) => (
-                                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#94A3B8' }}>
-                                        <XCircle size={14} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                                        <span>{exc}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              </div>
-
-                              <button style={{
-                                width: '100%',
-                                padding: '10px',
-                                borderRadius: '10px',
-                                fontWeight: 700,
-                                fontSize: '0.85rem',
-                                background: isSelected ? '#29C3BE' : 'transparent',
-                                color: isSelected ? '#FFFFFF' : '#1C2677',
-                                border: isSelected ? 'none' : '1px solid #1C2677'
-                              }}>
-                                {isSelected ? '✓ Selected' : 'Select Package'}
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* 2. Delivery Speed */}
-                    <div style={{ background: '#F8FAFC', padding: '24px', borderRadius: '20px', border: '1px solid #E2E8F0' }}>
-                      <label style={{ fontWeight: 800, fontSize: '1rem', color: '#1C2677', display: 'block', marginBottom: '12px' }}>
-                        Delivery Speed
-                      </label>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                        <button
-                          onClick={() => setLaundrySpeed('normal')}
-                          style={{
-                            padding: '16px',
-                            borderRadius: '16px',
-                            textAlign: 'left',
-                            background: laundrySpeed === 'normal' ? 'rgba(28, 38, 119, 0.08)' : '#FFFFFF',
-                            border: `2px solid ${laundrySpeed === 'normal' ? '#1C2677' : '#E2E8F0'}`,
-                            cursor: 'pointer',
-                            boxShadow: laundrySpeed === 'normal' ? '0 4px 14px rgba(28, 38, 119, 0.1)' : 'none',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          <div style={{ fontWeight: 800, fontSize: '1rem', color: '#1C2677', marginBottom: '2px' }}>Standard (2 Days)</div>
-                          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>Included Free</div>
-                        </button>
-
-                        <button
-                          onClick={() => setLaundrySpeed('express')}
-                          style={{
-                            padding: '16px',
-                            borderRadius: '16px',
-                            textAlign: 'left',
-                            background: laundrySpeed === 'express' ? 'rgba(245, 158, 11, 0.12)' : '#FFFFFF',
-                            border: `2px solid ${laundrySpeed === 'express' ? '#F59E0B' : '#E2E8F0'}`,
-                            cursor: 'pointer',
-                            boxShadow: laundrySpeed === 'express' ? '0 4px 14px rgba(245, 158, 11, 0.2)' : 'none',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          <div style={{ fontWeight: 800, fontSize: '1rem', color: '#B45309', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                            <Zap size={18} /> Express (Same Day)
-                          </div>
-                          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>+₹199 Rush Dispatch</div>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 3. Detergent & Care Quality */}
-                    <div style={{ background: '#F8FAFC', padding: '24px', borderRadius: '20px', border: '1px solid #E2E8F0' }}>
-                      <label style={{ fontWeight: 800, fontSize: '1rem', color: '#1C2677', display: 'block', marginBottom: '12px' }}>
-                        Detergent & Care Quality
-                      </label>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                        <button
-                          onClick={() => setLaundryQuality('standard')}
-                          style={{
-                            padding: '16px',
-                            borderRadius: '16px',
-                            textAlign: 'left',
-                            background: laundryQuality === 'standard' ? '#F1F5F9' : '#FFFFFF',
-                            border: `2px solid ${laundryQuality === 'standard' ? '#64748B' : '#E2E8F0'}`,
-                            cursor: 'pointer',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          <div style={{ fontWeight: 800, fontSize: '1rem', color: '#1B2236', marginBottom: '4px' }}>Standard Care</div>
-                          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
-                            Regular detergent, commercial machine wash
-                          </div>
-                        </button>
-
-                        <button
-                          onClick={() => setLaundryQuality('premium')}
-                          style={{
-                            padding: '16px',
-                            borderRadius: '16px',
-                            textAlign: 'left',
-                            background: laundryQuality === 'premium' ? 'rgba(41, 195, 190, 0.12)' : '#FFFFFF',
-                            border: `2px solid ${laundryQuality === 'premium' ? '#29C3BE' : '#E2E8F0'}`,
-                            cursor: 'pointer',
-                            boxShadow: laundryQuality === 'premium' ? '0 4px 14px rgba(41, 195, 190, 0.2)' : 'none',
-                            transition: 'all 0.2s'
-                          }}
-                        >
-                          <div style={{ fontWeight: 800, fontSize: '1rem', color: '#1C2677', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                            <Sparkles size={18} style={{ color: '#29C3BE' }} /> Premium Luxury Care
-                          </div>
-                          <div style={{ fontSize: '0.8rem', color: '#64748B' }}>
-                            Imported liquid, fabric conditioner, luxury fragrance (+₹35/kg)
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  <LaundryCalculator
+                    initialWeight={laundryWeight}
+                    selectedPackage={laundryPackage}
+                    onSelectPackage={(pkg) => handlePlanSelect(setLaundryPackage, pkg)}
+                    hideHeader={true}
+                  />
                 )}
               </div>
             )}
@@ -1106,7 +720,7 @@ export const BookingWizard: React.FC = () => {
                         return (
                           <button
                             key={dayNum}
-                            onClick={() => setSelectedDateObj(cellDate)}
+                            onClick={() => handleDateSelect(cellDate)}
                             style={{
                               aspectRatio: '1',
                               borderRadius: '50%',
@@ -1133,7 +747,7 @@ export const BookingWizard: React.FC = () => {
                   </div>
 
                   {/* Column 2: Available Time Slots */}
-                  <div style={{ background: '#F8FAFC', padding: '20px', borderRadius: '20px', border: '1px solid #E2E8F0' }}>
+                  <div ref={timeSlotsRef} style={{ background: '#F8FAFC', padding: '20px', borderRadius: '20px', border: '1px solid #E2E8F0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                       <h4 style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1C2677', margin: 0 }}>
                         Availability for {selectedDateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
@@ -1156,7 +770,7 @@ export const BookingWizard: React.FC = () => {
                         return (
                           <button
                             key={slot}
-                            onClick={() => setSelectedTimeSlot(slot)}
+                            onClick={() => handleTimeSlotSelect(slot)}
                             style={{
                               padding: '12px 10px',
                               borderRadius: '12px',
@@ -1461,7 +1075,7 @@ export const BookingWizard: React.FC = () => {
         </AnimatePresence>
 
         {/* Wizard Controls Footer */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px', paddingTop: '20px', borderTop: '1px solid #E2E8F0' }}>
+        <div ref={footerNavRef} style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px', paddingTop: '20px', borderTop: '1px solid #E2E8F0' }}>
           {step > 1 ? (
             <button onClick={() => setStep(step - 1)} className="btn-outline">
               <ArrowLeft size={16} /> Previous
@@ -1477,7 +1091,59 @@ export const BookingWizard: React.FC = () => {
       </div>
 
       <style>{`
-        @media (max-width: 900px) {
+        .wizard-packages-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 16px;
+        }
+
+        @media (max-width: 992px) {
+          .wizard-packages-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+            align-items: flex-start !important;
+          }
+          .pkg-card {
+            padding: 12px 10px !important;
+          }
+          .pkg-badge-title {
+            font-size: 0.675rem !important;
+          }
+          .pkg-price-text {
+            font-size: 1.35rem !important;
+          }
+          .pkg-desc-text {
+            font-size: 0.725rem !important;
+            line-height: 1.35 !important;
+            color: #64748B !important;
+            margin-bottom: 8px !important;
+          }
+          .pkg-duration-text {
+            font-size: 0.675rem !important;
+            margin-bottom: 8px !important;
+          }
+          .desktop-features-list {
+            display: none !important;
+          }
+          .mobile-features-accordion {
+            display: block !important;
+          }
+        }
+
+        @media (min-width: 993px) {
+          .desktop-features-list {
+            display: block !important;
+          }
+          .mobile-features-accordion {
+            display: none !important;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .booking-main-card {
+            padding: 14px 10px !important;
+            border-radius: 18px !important;
+          }
           .schedule-unified-grid {
             grid-template-columns: 1fr !important;
           }
