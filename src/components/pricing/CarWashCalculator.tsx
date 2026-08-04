@@ -330,6 +330,7 @@ export const CarWashCalculator: React.FC = () => {
           .car-packages-grid {
             grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
+            align-items: flex-start !important;
           }
           .pkg-card {
             padding: 12px 10px !important;

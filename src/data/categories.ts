@@ -110,7 +110,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Balcony floor high-pressure jet wash'
       ],
       excluded: [
-        'Civil repair work / tile grouting replacement'
+        'Civil repair work / tile grouting replacement',
+        'External high-rise window scaffolding access'
       ],
       duration: '5 - 6 Hours',
       professionals: 4,
@@ -166,7 +167,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Door frame, window mesh wash & high-gloss floor polishing'
       ],
       excluded: [
-        'Exterior facade cleaning requiring scaffolding'
+        'Exterior facade cleaning requiring scaffolding',
+        'Overhead water tank chemical flushing'
       ],
       duration: '6.5 - 7.5 Hours',
       professionals: 5,
@@ -196,7 +198,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Furniture exterior wipe-down & floor mopping with eco-disinfectant'
       ],
       excluded: [
-        'Terrace waterproofing or roof washing'
+        'Terrace waterproofing or roof washing',
+        'Deep upholstery stain bleaching'
       ],
       duration: '6 - 7 Hours',
       professionals: 4,
@@ -221,7 +224,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'High window pane streak-free treatment'
       ],
       excluded: [
-        'Garden landscape maintenance'
+        'Garden landscape maintenance',
+        'Structural roof waterproofing repair'
       ],
       duration: '8 - 9 Hours',
       professionals: 6,
@@ -251,7 +255,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'All bed & bath sanctuary sanitization'
       ],
       excluded: [
-        'Swimming pool chemical treatment'
+        'Swimming pool chemical treatment',
+        'High-rise exterior rope access cleaning'
       ],
       duration: 'Full Day (8+ Hours)',
       professionals: 6,
@@ -275,7 +280,8 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Outdoor patio jet washing & solar panel dusting'
       ],
       excluded: [
-        'Major structural painting'
+        'Major structural painting',
+        'Swimming pool filter pump replacement'
       ],
       duration: '1 - 2 Days',
       professionals: 8,
@@ -303,7 +309,10 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Customized scope-of-work documentation',
         'Flexible scheduling & recurring enterprise discounts'
       ],
-      excluded: [],
+      excluded: [
+        'Hazardous chemical waste disposal',
+        'Structural architectural modifications'
+      ],
       duration: 'Flexible',
       professionals: 4,
       frequency: 'Customized',
@@ -324,7 +333,10 @@ export const HOUSE_CATEGORIES: HouseCategoryData[] = [
         'Off-peak / weekend night shift execution option',
         'Specialized chemical treatments (anti-microbial fogging)'
       ],
-      excluded: [],
+      excluded: [
+        'Industrial asbestos removal',
+        'High-voltage electrical repairs'
+      ],
       duration: 'Custom Schedule',
       professionals: 10,
       frequency: 'Contractual',
@@ -363,7 +375,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 699,
         overview: 'Full foam wash, hydrophobic spray wax coating, deep door jam cleaning and interior wipe.',
         included: ['All Basic Wash features', 'Carnauba spray wax application', 'Door jambs & glass streak-free wipe', 'AC vent steam spray', 'Mat washing & drying'],
-        excluded: ['Machine paint polishing', 'Leather conditioning'],
+        excluded: ['Machine paint polishing', 'Leather conditioning', 'Body denting & repainting'],
         duration: '75 Mins',
         frequency: 'Monthly'
       },
@@ -374,7 +386,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1199,
         overview: 'Deep fabric/leather seat shampoo extraction, ceiling liner cleaning & germ-free ozone fogging.',
         included: ['Seat fabric injection-extraction scrub', 'Roof liner spot cleaning', 'Dashboard & console UV protectant dressing', 'Ozone air sanitization', 'Carpet deep extraction'],
-        excluded: ['Exterior paint correction'],
+        excluded: ['Exterior paint correction', 'Engine bay pressure washing', 'Glass scratch removal'],
         duration: '2.5 Hours',
         frequency: 'Quarterly'
       },
@@ -385,7 +397,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1999,
         overview: 'Combines full interior spa with 2-stage machine paint polish and ceramic sealant shine.',
         included: ['All Interior Detailing features', 'Dual-action machine paint polish', 'Synthetic ceramic spray sealant (6-month protection)', 'Engine bay dressing', 'Headlight clarity restoration'],
-        excluded: ['Deep scratch painting / bodywork repair'],
+        excluded: ['Deep scratch painting / bodywork repair', 'Alloy wheel curb damage welding'],
         duration: '4.5 Hours',
         frequency: 'Bi-Annually'
       }
@@ -404,7 +416,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 499,
         overview: 'Pressure water wash, microfiber dry, tire gloss & interior footwell vacuuming.',
         included: ['High-pressure body rinse', 'pH neutral foam wash', 'Tire & wheel arch wash', 'Full floor mat & boot vacuum'],
-        excluded: ['Wax polish', 'Seat stain removal'],
+        excluded: ['Wax polish', 'Seat stain removal', 'Engine degreasing'],
         duration: '50 Mins',
         frequency: 'Bi-Weekly'
       },
@@ -415,7 +427,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 849,
         overview: 'Hydrophobic spray coating, glass treatment, door lip degreasing and dash polish.',
         included: ['All Basic Wash features', 'Hydrophobic polymer wax shield', 'Interior console & door trim dressing', 'Windshield anti-fog glass treatment'],
-        excluded: ['Deep seat shampoo'],
+        excluded: ['Deep seat shampoo', 'Orbital machine buffing'],
         duration: '90 Mins',
         frequency: 'Monthly'
       },
@@ -426,7 +438,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1399,
         overview: 'Hot water seat extraction, leather conditioning, AC duct disinfectant fogging.',
         included: ['Full seat shampoo & wet vacuum extraction', 'Leather seat deep scrub & conditioner', 'Roof headliner clean', 'Dashboard & door panel UV protection', 'Air duct ozone treatment'],
-        excluded: ['Exterior buffing'],
+        excluded: ['Exterior paint buffing', 'Windshield glass polishing'],
         duration: '3 Hours',
         frequency: 'Quarterly'
       },
@@ -437,7 +449,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 2399,
         overview: 'Showroom finish paint correction polish combined with deep interior extraction.',
         included: ['Complete Interior Detailing', '2-Step orbital machine paint correction', 'Hydrophobic ceramic sealant application', 'Engine bay degreasing', 'Alloy wheel iron decontaminant wash'],
-        excluded: ['Major denting/painting'],
+        excluded: ['Major denting/painting', 'Rusted underbody welding'],
         duration: '5 Hours',
         frequency: 'Bi-Annually'
       }
@@ -456,7 +468,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 599,
         overview: 'Underbody high-pressure jet wash, body snow foam, tire dressing & boot vacuum.',
         included: ['Underbody jet wash', 'Body snow foam wash', 'Tire & rim detail wash', 'Cabin & boot vacuuming'],
-        excluded: ['Body wax', 'Upholstery stain extraction'],
+        excluded: ['Body wax', 'Upholstery stain extraction', 'Engine bay detailing'],
         duration: '60 Mins',
         frequency: 'Bi-Weekly'
       },
@@ -467,7 +479,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 999,
         overview: 'Polymer spray wax, wheel arch mud removal, interior trim nourish & glass clean.',
         included: ['All Basic Wash features', 'Carnauba polymer gloss wax', 'Underbody mud jet flush', 'Interior trim UV protectant', 'Glass streak-free wipe'],
-        excluded: ['Machine buffing'],
+        excluded: ['Machine buffing', 'Leather restoration'],
         duration: '100 Mins',
         frequency: 'Monthly'
       },
@@ -478,7 +490,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1599,
         overview: 'Extraction shampooing for all 5 seats, boot space detail clean, and disinfectant mist.',
         included: ['5-Seat hot extraction shampooing', 'Boot floor & side panel extraction', 'Roof headliner spot treatment', 'Ozone gas anti-bacterial cabin treatment'],
-        excluded: ['Exterior paint correction'],
+        excluded: ['Exterior paint correction', 'Silencer coating'],
         duration: '3.5 Hours',
         frequency: 'Quarterly'
       },
@@ -489,7 +501,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 2799,
         overview: 'Heavy paint correction to eliminate swirl marks + total interior rejuvenation.',
         included: ['Full Interior Detailing', '2-Stage paint swirl mark removal', 'Ceramic spray sealant shield', 'Plastic cladding restoration', 'Engine bay detail clean'],
-        excluded: ['Body repainting'],
+        excluded: ['Body repainting', 'Glass deep scratch removal'],
         duration: '5.5 Hours',
         frequency: 'Bi-Annually'
       }
@@ -508,7 +520,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 699,
         overview: 'High-pressure foam wash for large body frames, underbody spray, 3-row interior vacuum.',
         included: ['High-pressure body & underbody rinse', 'Snow foam wash', '3-Row seats & trunk vacuum', 'Tire gloss application'],
-        excluded: ['Wax polish'],
+        excluded: ['Wax polish', 'Leather seat conditioning'],
         duration: '75 Mins',
         frequency: 'Bi-Weekly'
       },
@@ -519,7 +531,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1199,
         overview: 'Heavy snow foam, Carnauba wax shield, step-board clean, and interior trim treatment.',
         included: ['All Basic Wash features', 'Carnauba spray wax coating', 'Side stepboard & roof rail cleaning', 'Full cabin UV trim polish'],
-        excluded: ['Machine paint restoration'],
+        excluded: ['Machine paint restoration', 'Deep carpet extraction'],
         duration: '2 Hours',
         frequency: 'Monthly'
       },
@@ -530,7 +542,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1899,
         overview: 'Deep extraction shampoo for 7 seats, leather nourishment, roof clean & ozone sanitization.',
         included: ['7-Seat deep injection-extraction shampoo', 'Trunk floor & side pocket extraction', 'Roof headliner deep clean', 'Dual AC vent steam disinfectant spray'],
-        excluded: ['Exterior paint correction'],
+        excluded: ['Exterior paint correction', 'Headlight buffing'],
         duration: '4 Hours',
         frequency: 'Quarterly'
       },
@@ -541,7 +553,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 3299,
         overview: 'Complete machine buffing & paint decontamination paired with top-tier interior spa.',
         included: ['Complete 3-Row Interior Detailing', 'Clay bar paint decontamination', 'Multi-stage machine paint polish', 'Ceramic spray sealant (9-month endurance)', 'Engine compartment detail'],
-        excluded: ['Structural body shop repairs'],
+        excluded: ['Structural body shop repairs', 'Exhaust pipe rust removal'],
         duration: '6 Hours',
         frequency: 'Bi-Annually'
       }
@@ -560,7 +572,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 899,
         overview: 'pH-balanced delicate microfiber hand wash engineered for soft clear coats & ceramic-coated cars.',
         included: ['Filtered water soft rinse', 'pH 7 neutral delicate snow foam', 'Scratch-free plush microfiber dry', 'Tire gel & wheel rim detail wiping', 'Cabin light vacuuming'],
-        excluded: ['Abrasive machine polishing'],
+        excluded: ['Abrasive machine polishing', 'Leather balm conditioning'],
         duration: '75 Mins',
         frequency: 'Weekly'
       },
@@ -571,7 +583,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 1499,
         overview: 'SiO2 ceramic booster coat spray, luxury leather trim wipe, glass hydrophobic coat.',
         included: ['All Basic Wash features', 'SiO2 ceramic hydrophobic spray coat', 'Nappa leather surface gentle wiping', 'Wheel iron fallout removal spray'],
-        excluded: ['Heavy paint correction'],
+        excluded: ['Heavy paint correction', 'Roof liner extraction'],
         duration: '2 Hours',
         frequency: 'Bi-Weekly'
       },
@@ -582,7 +594,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 2499,
         overview: 'Ph-balanced luxury leather balm feeding, alcantara suede brush clean, and hospital-grade air fogging.',
         included: ['Ph-neutral leather cleaner & balm conditioner', 'Alcantara steam & soft brush detail', 'Real wood trim polish & glass crystal clean', 'Hospital-grade air sanitization fogging'],
-        excluded: ['Exterior paint correction'],
+        excluded: ['Exterior paint correction', 'Rims powder coating'],
         duration: '4.5 Hours',
         frequency: 'Quarterly'
       },
@@ -593,7 +605,7 @@ export const VEHICLE_CATEGORIES: VehicleCategoryData[] = [
         price: 4499,
         overview: 'Clay bar decontamination, 3-stage precision paint correction, luxury interior restoration.',
         included: ['Full Luxury Interior Spa', 'Clay bar decontamination treatment', '3-Stage paint polish to 95%+ clarity', 'Graphene ceramic hybrid sealant application', 'Engine bay dressed & protected'],
-        excluded: ['Respraying'],
+        excluded: ['Respraying', 'PPF wrap installation'],
         duration: '7+ Hours',
         frequency: 'Bi-Annually'
       }

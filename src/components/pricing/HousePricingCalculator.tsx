@@ -27,10 +27,11 @@ export const HousePricingCalculator: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
   const [location, setLocation] = useState<string>('Kakkanad');
 
-  // Mobile Accordion state
+  // Mobile Accordion states
   const [stdIncOpen, setStdIncOpen] = useState(false);
   const [stdExcOpen, setStdExcOpen] = useState(false);
   const [premIncOpen, setPremIncOpen] = useState(false);
+  const [premExcOpen, setPremExcOpen] = useState(false);
 
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
 
@@ -167,7 +168,7 @@ export const HousePricingCalculator: React.FC = () => {
               )}
             </div>
 
-            {/* Service Description (Reduced on Mobile) */}
+            {/* Service Description */}
             <p className="plan-card-desc" style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.45, marginBottom: '14px' }}>
               {activeCategoryData.standard.description}
             </p>
@@ -227,7 +228,7 @@ export const HousePricingCalculator: React.FC = () => {
               )}
             </div>
 
-            {/* MOBILE ONLY: INTERACTIVE ACCORDION EXPANDABLE TOGGLE */}
+            {/* MOBILE ONLY: ACCORDION EXPANDABLE TOGGLE */}
             <div className="mobile-features-accordion">
               <button
                 onClick={() => setStdIncOpen(!stdIncOpen)}
@@ -392,7 +393,7 @@ export const HousePricingCalculator: React.FC = () => {
               )}
             </div>
 
-            {/* Service Description (Reduced on Mobile) */}
+            {/* Service Description */}
             <p className="plan-card-desc" style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.45, marginBottom: '14px' }}>
               {activeCategoryData.premium.description}
             </p>
@@ -435,25 +436,42 @@ export const HousePricingCalculator: React.FC = () => {
                   ))}
                 </ul>
               </div>
+
+              {activeCategoryData.premium.excluded.length > 0 && (
+                <div style={{ marginBottom: '20px' }}>
+                  <h5 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                    What's Excluded:
+                  </h5>
+                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.85rem' }}>
+                    {activeCategoryData.premium.excluded.map((exc, i) => (
+                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#94A3B8' }}>
+                        <XCircle size={16} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                        <span>{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
-            {/* MOBILE ONLY: INTERACTIVE ACCORDION EXPANDABLE TOGGLE */}
+            {/* MOBILE ONLY: ACCORDION EXPANDABLE TOGGLES (INCLUDED & EXCLUDED) */}
             <div className="mobile-features-accordion">
               <button
                 onClick={() => setPremIncOpen(!premIncOpen)}
                 style={{
                   width: '100%',
-                  padding: '8px 10px',
+                  padding: '7px 8px',
                   borderRadius: '10px',
                   background: 'linear-gradient(135deg, rgba(41, 195, 190, 0.15) 0%, rgba(28, 38, 119, 0.08) 100%)',
                   border: '1px solid rgba(41, 195, 190, 0.4)',
                   color: '#1C2677',
                   fontWeight: 700,
-                  fontSize: '0.75rem',
+                  fontSize: '0.725rem',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  marginBottom: premIncOpen ? '6px' : '6px'
                 }}
               >
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -472,7 +490,7 @@ export const HousePricingCalculator: React.FC = () => {
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
-                    style={{ overflow: 'hidden', marginTop: '6px' }}
+                    style={{ overflow: 'hidden', marginBottom: '8px' }}
                   >
                     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                       {activeCategoryData.premium.included.map((inc, i) => (
@@ -485,6 +503,57 @@ export const HousePricingCalculator: React.FC = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {activeCategoryData.premium.excluded.length > 0 && (
+                <>
+                  <button
+                    onClick={() => setPremExcOpen(!premExcOpen)}
+                    style={{
+                      width: '100%',
+                      padding: '7px 8px',
+                      borderRadius: '10px',
+                      background: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      color: '#64748B',
+                      fontWeight: 600,
+                      fontSize: '0.725rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                        {premExcOpen ? '−' : '+'}
+                      </span>
+                      Excluded ({activeCategoryData.premium.excluded.length})
+                    </span>
+                    <ChevronDown size={14} style={{ transform: premExcOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                  </button>
+
+                  <AnimatePresence>
+                    {premExcOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        style={{ overflow: 'hidden', marginTop: '6px' }}
+                      >
+                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                          {activeCategoryData.premium.excluded.map((exc, i) => (
+                            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#64748B' }}>
+                              <XCircle size={12} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                              <span style={{ lineHeight: 1.35 }}>{exc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              )}
             </div>
 
           </div>
@@ -505,6 +574,7 @@ export const HousePricingCalculator: React.FC = () => {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 20px;
+          align-items: flex-start;
         }
 
         .category-scroll-bar::-webkit-scrollbar {
@@ -515,6 +585,7 @@ export const HousePricingCalculator: React.FC = () => {
           .house-plans-grid {
             grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
+            align-items: flex-start !important;
           }
           .house-card {
             padding: 12px 10px !important;
