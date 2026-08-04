@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Scale,
   Truck,
@@ -6,7 +7,10 @@ import {
   Sparkles,
   ArrowRight,
   ShieldCheck,
-  MapPin
+  MapPin,
+  CheckCircle2,
+  XCircle,
+  ChevronDown
 } from 'lucide-react';
 import { calculateLaundryPrice } from '../../data/pricing';
 import type { LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
@@ -28,6 +32,10 @@ export const LaundryCalculator: React.FC = () => {
   const [speed, setSpeed] = useState<LaundrySpeedKey>('normal');
   const [quality, setQuality] = useState<LaundryQualityKey>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
+
+  // Accordion open states
+  const [laundryIncOpen, setLaundryIncOpen] = useState(false);
+  const [laundryExcOpen, setLaundryExcOpen] = useState(false);
 
   const calculation = calculateLaundryPrice(weightKg, pkg, speed, quality);
 
@@ -285,6 +293,118 @@ export const LaundryCalculator: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {/* 6. Laundry Service Coverage Accordions (Inclusions & Exclusions) */}
+          <div>
+            <label style={{ fontWeight: 700, fontSize: '0.95rem', color: '#1C2677', display: 'block', marginBottom: '10px' }}>
+              Service Coverage & Guarantees
+            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              
+              {/* Included Accordion */}
+              <button
+                onClick={() => setLaundryIncOpen(!laundryIncOpen)}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
+                  background: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  color: '#047857',
+                  fontWeight: 700,
+                  fontSize: '0.85rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <CheckCircle2 size={16} style={{ color: '#10B981' }} />
+                  What's Included in Laundry Service (4)
+                </span>
+                <ChevronDown size={16} style={{ transform: laundryIncOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </button>
+
+              <AnimatePresence>
+                {laundryIncOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.825rem', padding: '12px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                      {[
+                        'Eco-friendly liquid detergent wash & fabric softener',
+                        'Free anti-bacterial germ-kill garment misting',
+                        'Wrinkle-free steam pressing & custom hanger packaging',
+                        'Free doorstep pickup & delivery on orders > 2 kg'
+                      ].map((inc, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#334155' }}>
+                          <CheckCircle2 size={15} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Excluded Accordion */}
+              <button
+                onClick={() => setLaundryExcOpen(!laundryExcOpen)}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: '12px',
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  color: '#64748B',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <XCircle size={16} style={{ color: '#94A3B8' }} />
+                  What's Excluded in Laundry Service (3)
+                </span>
+                <ChevronDown size={16} style={{ transform: laundryExcOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </button>
+
+              <AnimatePresence>
+                {laundryExcOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ overflow: 'hidden' }}
+                  >
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.825rem', padding: '12px', background: '#F8FAFC', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                      {[
+                        'Heavy genuine leather & suede jacket dry cleaning',
+                        'Deep carpet, floor rug & heavy door mat washing',
+                        'Chemical bleaching guarantee for old permanent dye marks'
+                      ].map((exc, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#64748B' }}>
+                          <XCircle size={15} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                          <span>{exc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+            </div>
+          </div>
+
         </div>
 
         {/* Right Column: Dynamic Invoice Summary */}

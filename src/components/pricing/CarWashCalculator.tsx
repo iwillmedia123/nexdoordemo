@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Car,
   CheckCircle2,
+  XCircle,
   Clock,
   ArrowRight,
   MapPin,
@@ -29,6 +30,7 @@ export const CarWashCalculator: React.FC = () => {
 
   // Mobile Accordion open states
   const [openMobilePkg, setOpenMobilePkg] = useState<string | null>(null);
+  const [openMobileExcPkg, setOpenMobileExcPkg] = useState<string | null>(null);
 
   const activeVehicle = VEHICLE_CATEGORIES.find((v) => v.id === selectedVehicle) || VEHICLE_CATEGORIES[1];
   const activePackage = activeVehicle.packages[selectedPkgKey];
@@ -40,6 +42,11 @@ export const CarWashCalculator: React.FC = () => {
   const toggleMobileAccordion = (pkgKey: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setOpenMobilePkg(openMobilePkg === pkgKey ? null : pkgKey);
+  };
+
+  const toggleMobileExcAccordion = (pkgKey: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setOpenMobileExcPkg(openMobileExcPkg === pkgKey ? null : pkgKey);
   };
 
   return (
@@ -142,6 +149,7 @@ export const CarWashCalculator: React.FC = () => {
           const pkg = activeVehicle.packages[pkgKey];
           const isSelected = selectedPkgKey === pkgKey;
           const isAccordionOpen = openMobilePkg === pkgKey;
+          const isExcAccordionOpen = openMobileExcPkg === pkgKey;
 
           return (
             <div
@@ -191,20 +199,38 @@ export const CarWashCalculator: React.FC = () => {
                   <Clock size={13} style={{ color: '#29C3BE' }} /> {pkg.duration}
                 </div>
 
-                {/* DESKTOP ONLY INLINE CHECKLIST */}
+                {/* DESKTOP ONLY INLINE CHECKLIST (INCLUDED & EXCLUDED) */}
                 <div className="desktop-features-list">
-                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', color: '#334155' }}>
-                    {pkg.included.slice(0, 4).map((inc, i) => (
-                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                        <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div style={{ marginBottom: '10px' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', marginBottom: '4px' }}>What's Included:</div>
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: '#334155' }}>
+                      {pkg.included.slice(0, 4).map((inc, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                          <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {pkg.excluded && pkg.excluded.length > 0 && (
+                    <div>
+                      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', marginBottom: '4px' }}>What's Excluded:</div>
+                      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.775rem', color: '#94A3B8' }}>
+                        {pkg.excluded.map((exc, i) => (
+                          <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                            <XCircle size={13} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                            <span>{exc}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
-                {/* MOBILE ONLY INTERACTIVE ACCORDION EXPANDABLE DRAWER */}
+                {/* MOBILE ONLY INTERACTIVE ACCORDION EXPANDABLE DRAWERS (INCLUDED & EXCLUDED) */}
                 <div className="mobile-features-accordion">
+                  {/* Included Accordion */}
                   <button
                     onClick={(e) => toggleMobileAccordion(pkgKey, e)}
                     style={{
@@ -219,14 +245,15 @@ export const CarWashCalculator: React.FC = () => {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      marginBottom: isAccordionOpen ? '4px' : '4px'
                     }}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: isSelected ? '#10B981' : '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
                         {isAccordionOpen ? '−' : '+'}
                       </span>
-                      Features ({pkg.included.length})
+                      Included ({pkg.included.length})
                     </span>
                     <ChevronDown size={14} style={{ transform: isAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
                   </button>
@@ -238,7 +265,7 @@ export const CarWashCalculator: React.FC = () => {
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        style={{ overflow: 'hidden', marginTop: '6px' }}
+                        style={{ overflow: 'hidden', marginBottom: '6px' }}
                       >
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
                           {pkg.included.map((inc, i) => (
@@ -251,6 +278,58 @@ export const CarWashCalculator: React.FC = () => {
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {/* Excluded Accordion */}
+                  {pkg.excluded && pkg.excluded.length > 0 && (
+                    <>
+                      <button
+                        onClick={(e) => toggleMobileExcAccordion(pkgKey, e)}
+                        style={{
+                          width: '100%',
+                          padding: '7px 8px',
+                          borderRadius: '10px',
+                          background: '#F8FAFC',
+                          border: '1px solid #E2E8F0',
+                          color: '#64748B',
+                          fontWeight: 600,
+                          fontSize: '0.725rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                            {isExcAccordionOpen ? '−' : '+'}
+                          </span>
+                          Excluded ({pkg.excluded.length})
+                        </span>
+                        <ChevronDown size={14} style={{ transform: isExcAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                      </button>
+
+                      <AnimatePresence>
+                        {isExcAccordionOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            style={{ overflow: 'hidden', marginTop: '4px' }}
+                          >
+                            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                              {pkg.excluded.map((exc, i) => (
+                                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#64748B' }}>
+                                  <XCircle size={12} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                                  <span style={{ lineHeight: 1.35 }}>{exc}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </>
+                  )}
                 </div>
               </div>
 
