@@ -28,9 +28,9 @@ export const CarWashCalculator: React.FC = () => {
   const [selectedPkgKey, setSelectedPkgKey] = useState<'basic' | 'premium' | 'interior' | 'complete'>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
 
-  // Mobile Accordion open states matching House Cleaning pattern
-  const [openMobilePkg, setOpenMobilePkg] = useState<string | null>(null);
-  const [openMobileExcPkg, setOpenMobileExcPkg] = useState<string | null>(null);
+  // Independent Mobile Accordion open states map (allows multiple plans open together)
+  const [openIncPkgs, setOpenIncPkgs] = useState<Record<string, boolean>>({});
+  const [openExcPkgs, setOpenExcPkgs] = useState<Record<string, boolean>>({});
 
   const activeVehicle = VEHICLE_CATEGORIES.find((v) => v.id === selectedVehicle) || VEHICLE_CATEGORIES[1];
   const activePackage = activeVehicle.packages[selectedPkgKey];
@@ -41,12 +41,12 @@ export const CarWashCalculator: React.FC = () => {
 
   const toggleMobileAccordion = (pkgKey: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setOpenMobilePkg(openMobilePkg === pkgKey ? null : pkgKey);
+    setOpenIncPkgs((prev) => ({ ...prev, [pkgKey]: !prev[pkgKey] }));
   };
 
   const toggleMobileExcAccordion = (pkgKey: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setOpenMobileExcPkg(openMobileExcPkg === pkgKey ? null : pkgKey);
+    setOpenExcPkgs((prev) => ({ ...prev, [pkgKey]: !prev[pkgKey] }));
   };
 
   return (
@@ -148,8 +148,8 @@ export const CarWashCalculator: React.FC = () => {
         {(['basic', 'premium', 'interior', 'complete'] as const).map((pkgKey) => {
           const pkg = activeVehicle.packages[pkgKey];
           const isSelected = selectedPkgKey === pkgKey;
-          const isAccordionOpen = openMobilePkg === pkgKey;
-          const isExcAccordionOpen = openMobileExcPkg === pkgKey;
+          const isAccordionOpen = !!openIncPkgs[pkgKey];
+          const isExcAccordionOpen = !!openExcPkgs[pkgKey];
 
           return (
             <div
@@ -228,7 +228,7 @@ export const CarWashCalculator: React.FC = () => {
                   )}
                 </div>
 
-                {/* MOBILE ONLY ACCORDION EXPANDABLE DRAWERS (MIRRORING HOUSE CLEANING PATTERN 100%) */}
+                {/* MOBILE ONLY INDEPENDENT ACCORDION EXPANDABLE DRAWERS */}
                 <div className="mobile-features-accordion">
                   {/* Included Accordion */}
                   <button
