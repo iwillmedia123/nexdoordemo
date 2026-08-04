@@ -1,23 +1,16 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Car,
   CheckCircle2,
   Clock,
   ArrowRight,
-  MapPin
+  MapPin,
+  ChevronDown
 } from 'lucide-react';
 import { VEHICLE_CATEGORIES } from '../../data/categories';
 import type { VehicleCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
-import {
-  MorphingDialog,
-  MorphingDialogTrigger,
-  MorphingDialogContainer,
-  MorphingDialogContent,
-  MorphingDialogTitle,
-  MorphingDialogSubtitle,
-  MorphingDialogClose
-} from '../core/morphing-dialog';
 
 const SERVICEABLE_LOCATIONS = [
   { id: 'Kakkanad', name: 'Kakkanad' },
@@ -34,11 +27,19 @@ export const CarWashCalculator: React.FC = () => {
   const [selectedPkgKey, setSelectedPkgKey] = useState<'basic' | 'premium' | 'interior' | 'complete'>('premium');
   const [location, setLocation] = useState<string>('Kakkanad');
 
+  // Mobile Accordion open states
+  const [openMobilePkg, setOpenMobilePkg] = useState<string | null>(null);
+
   const activeVehicle = VEHICLE_CATEGORIES.find((v) => v.id === selectedVehicle) || VEHICLE_CATEGORIES[1];
   const activePackage = activeVehicle.packages[selectedPkgKey];
 
   const handleBookCarService = () => {
     navigate(`/book?service=car-wash&vehicle=${selectedVehicle}&package=${selectedPkgKey}&location=${encodeURIComponent(location)}&step=4`);
+  };
+
+  const toggleMobileAccordion = (pkgKey: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setOpenMobilePkg(openMobilePkg === pkgKey ? null : pkgKey);
   };
 
   return (
@@ -140,13 +141,15 @@ export const CarWashCalculator: React.FC = () => {
         {(['basic', 'premium', 'interior', 'complete'] as const).map((pkgKey) => {
           const pkg = activeVehicle.packages[pkgKey];
           const isSelected = selectedPkgKey === pkgKey;
+          const isAccordionOpen = openMobilePkg === pkgKey;
+
           return (
             <div
               key={pkgKey}
               onClick={() => setSelectedPkgKey(pkgKey)}
               className="glass-card pkg-card"
               style={{
-                padding: '16px 12px',
+                padding: '20px 16px',
                 cursor: 'pointer',
                 border: isSelected ? '2px solid #29C3BE' : '1px solid #E2E8F0',
                 background: isSelected ? 'rgba(41, 195, 190, 0.06)' : '#FFFFFF',
@@ -158,9 +161,9 @@ export const CarWashCalculator: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     fontWeight: 800,
                     textTransform: 'uppercase',
                     color: isSelected ? '#1C2677' : '#64748B',
@@ -169,81 +172,95 @@ export const CarWashCalculator: React.FC = () => {
                     {pkg.name}
                   </span>
                   {pkgKey === 'complete' && (
-                    <span style={{ fontSize: '0.6rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '0.625rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
                       360° SPA
                     </span>
                   )}
                 </div>
 
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
+                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
                   ₹{pkg.price}
                 </div>
                 
-                {/* Reduced Service Description Text Size */}
-                <div style={{ fontSize: '0.725rem', color: '#64748B', marginBottom: '8px', lineHeight: 1.35 }}>
+                <div style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: '12px', lineHeight: 1.4 }}>
                   {pkg.tagline}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.725rem', color: '#475569', marginBottom: '10px', fontWeight: 600 }}>
-                  <Clock size={12} style={{ color: '#29C3BE' }} /> {pkg.duration}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#475569', marginBottom: '12px', fontWeight: 600 }}>
+                  <Clock size={14} style={{ color: '#29C3BE' }} /> {pkg.duration}
                 </div>
 
-                {/* MORPHING DIALOG BUTTON FOR INCLUSIONS */}
-                <div style={{ marginBottom: '10px' }} onClick={(e) => e.stopPropagation()}>
-                  <MorphingDialog>
-                    <MorphingDialogTrigger>
-                      <button style={{
-                        width: '100%',
-                        padding: '6px 8px',
-                        borderRadius: '10px',
-                        background: isSelected ? '#ECFDF5' : '#F8FAFC',
-                        border: isSelected ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
-                        color: isSelected ? '#047857' : '#475569',
-                        fontWeight: 700,
-                        fontSize: '0.725rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '4px'
-                      }}>
-                        <CheckCircle2 size={12} style={{ color: isSelected ? '#10B981' : '#29C3BE' }} />
-                        View Features ({pkg.included.length})
-                      </button>
-                    </MorphingDialogTrigger>
-                    <MorphingDialogContainer>
-                      <MorphingDialogContent style={{ padding: '24px' }}>
-                        <MorphingDialogTitle style={{ color: isSelected ? '#29C3BE' : '#1C2677' }}>
-                          {pkg.name} - Included Features
-                        </MorphingDialogTitle>
-                        <MorphingDialogSubtitle>
-                          {activeVehicle.label} Detailing (Duration: {pkg.duration})
-                        </MorphingDialogSubtitle>
+                {/* DESKTOP ONLY INLINE CHECKLIST */}
+                <div className="desktop-features-list">
+                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', color: '#334155' }}>
+                    {pkg.included.slice(0, 4).map((inc, i) => (
+                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                        <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-                        <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
-                          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            {pkg.included.map((inc, idx) => (
-                              <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#334155' }}>
-                                <CheckCircle2 size={18} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                                <span>{inc}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <MorphingDialogClose />
-                      </MorphingDialogContent>
-                    </MorphingDialogContainer>
-                  </MorphingDialog>
+                {/* MOBILE ONLY INTERACTIVE ACCORDION EXPANDABLE DRAWER */}
+                <div className="mobile-features-accordion">
+                  <button
+                    onClick={(e) => toggleMobileAccordion(pkgKey, e)}
+                    style={{
+                      width: '100%',
+                      padding: '7px 8px',
+                      borderRadius: '10px',
+                      background: isSelected ? '#ECFDF5' : '#F8FAFC',
+                      border: isSelected ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                      color: isSelected ? '#047857' : '#475569',
+                      fontWeight: 700,
+                      fontSize: '0.725rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ width: '15px', height: '15px', borderRadius: '50%', background: isSelected ? '#10B981' : '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                        {isAccordionOpen ? '−' : '+'}
+                      </span>
+                      Features ({pkg.included.length})
+                    </span>
+                    <ChevronDown size={14} style={{ transform: isAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                  </button>
+
+                  <AnimatePresence>
+                    {isAccordionOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        style={{ overflow: 'hidden', marginTop: '6px' }}
+                      >
+                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                          {pkg.included.map((inc, i) => (
+                            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#334155' }}>
+                              <CheckCircle2 size={12} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                              <span style={{ lineHeight: 1.35 }}>{inc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
-              <div>
+              <div style={{ marginTop: '16px' }}>
                 <button
                   style={{
                     width: '100%',
-                    padding: '8px 6px',
-                    borderRadius: '10px',
+                    padding: '10px 8px',
+                    borderRadius: '12px',
                     fontWeight: 700,
-                    fontSize: '0.775rem',
+                    fontSize: '0.85rem',
                     background: isSelected ? '#29C3BE' : 'transparent',
                     color: isSelected ? '#FFFFFF' : '#1C2677',
                     border: isSelected ? 'none' : '1px solid #1C2677',
@@ -313,15 +330,23 @@ export const CarWashCalculator: React.FC = () => {
             grid-template-columns: 1fr 1fr !important;
             gap: 10px !important;
           }
+          .pkg-card {
+            padding: 14px 10px !important;
+          }
+          .desktop-features-list {
+            display: none !important;
+          }
+          .mobile-features-accordion {
+            display: block !important;
+          }
         }
 
-        @media (max-width: 480px) {
-          .car-packages-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 8px !important;
+        @media (min-width: 993px) {
+          .desktop-features-list {
+            display: block !important;
           }
-          .pkg-card {
-            padding: 12px 10px !important;
+          .mobile-features-accordion {
+            display: none !important;
           }
         }
       `}</style>

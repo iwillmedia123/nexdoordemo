@@ -1,24 +1,17 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Clock,
   Users,
   Sparkles,
   CheckCircle2,
   XCircle,
-  MapPin
+  MapPin,
+  ChevronDown
 } from 'lucide-react';
 import { HOUSE_CATEGORIES } from '../../data/categories';
 import type { HouseCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
-import {
-  MorphingDialog,
-  MorphingDialogTrigger,
-  MorphingDialogContainer,
-  MorphingDialogContent,
-  MorphingDialogTitle,
-  MorphingDialogSubtitle,
-  MorphingDialogClose
-} from '../core/morphing-dialog';
 
 const SERVICEABLE_LOCATIONS = [
   { id: 'Kakkanad', name: 'Kakkanad' },
@@ -33,6 +26,11 @@ export const HousePricingCalculator: React.FC = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<HouseCategoryKey>('2-bhk');
   const [location, setLocation] = useState<string>('Kakkanad');
+
+  // Mobile Accordion state
+  const [stdIncOpen, setStdIncOpen] = useState(false);
+  const [stdExcOpen, setStdExcOpen] = useState(false);
+  const [premIncOpen, setPremIncOpen] = useState(false);
 
   const activeCategoryData = HOUSE_CATEGORIES.find((c) => c.id === selectedCategory) || HOUSE_CATEGORIES[1];
 
@@ -132,15 +130,15 @@ export const HousePricingCalculator: React.FC = () => {
         </p>
       </div>
 
-      {/* 2-Column Side-by-Side Cards Grid (Mobile & Desktop) */}
+      {/* 2-Column Side-by-Side Cards Grid */}
       <div className="house-plans-grid">
         
         {/* Standard Plan Card */}
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '16px 12px',
-            borderRadius: '18px',
+            padding: '24px',
+            borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -149,155 +147,193 @@ export const HousePricingCalculator: React.FC = () => {
           }}
         >
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <span className="badge-secondary" style={{ fontSize: '0.65rem', padding: '2px 6px' }}>STANDARD</span>
-              <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Everyday</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <span className="badge-secondary" style={{ fontSize: '0.7rem' }}>STANDARD PLAN</span>
+              <span style={{ fontSize: '0.8rem', color: '#64748B' }}>Everyday General Clean</span>
             </div>
 
-            <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1B2236', marginBottom: '4px' }}>
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1B2236', marginBottom: '6px' }}>
               {activeCategoryData.standard.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '8px' }}>
-              <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1C2677' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '12px' }}>
+              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#1C2677' }}>
                 {activeCategoryData.standard.priceDisplay}
               </span>
               {activeCategoryData.standard.priceNumeric && (
-                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            {/* Reduced Description Text Size */}
-            <p style={{ fontSize: '0.725rem', color: '#64748B', lineHeight: 1.35, marginBottom: '10px' }}>
+            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '16px' }}>
               {activeCategoryData.standard.description}
             </p>
 
             {/* Quick Stats Grid */}
             <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '10px',
               background: '#F8FAFC',
-              padding: '8px',
-              borderRadius: '10px',
-              marginBottom: '12px',
-              fontSize: '0.725rem',
+              padding: '12px',
+              borderRadius: '12px',
+              marginBottom: '16px',
+              fontSize: '0.8rem',
               color: '#334155'
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Clock size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Users size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.professionals} Pros</span>
               </div>
             </div>
 
-            {/* MORPHING DIALOG BUTTONS FOR INCLUSIONS & EXCLUSIONS */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
-              
-              {/* Included Morphing Dialog */}
-              <MorphingDialog>
-                <MorphingDialogTrigger>
-                  <button style={{
-                    width: '100%',
-                    padding: '7px 8px',
-                    borderRadius: '10px',
-                    background: '#ECFDF5',
-                    border: '1px solid #A7F3D0',
-                    color: '#047857',
-                    fontWeight: 700,
-                    fontSize: '0.725rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px'
-                  }}>
-                    <CheckCircle2 size={13} style={{ color: '#10B981' }} />
-                    Included ({activeCategoryData.standard.included.length})
-                  </button>
-                </MorphingDialogTrigger>
-                <MorphingDialogContainer>
-                  <MorphingDialogContent style={{ padding: '24px' }}>
-                    <MorphingDialogTitle>
-                      Standard Plan - What's Included
-                    </MorphingDialogTitle>
-                    <MorphingDialogSubtitle>
-                      {activeCategoryData.label} ({activeCategoryData.sqftRange})
-                    </MorphingDialogSubtitle>
+            {/* DESKTOP ONLY: FULL INLINE CHECKLIST */}
+            <div className="desktop-features-list">
+              <div style={{ marginBottom: '16px' }}>
+                <h5 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                  What's Included:
+                </h5>
+                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.875rem' }}>
+                  {activeCategoryData.standard.included.map((inc, i) => (
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#334155' }}>
+                      <CheckCircle2 size={16} style={{ color: '#10B981', flexShrink: 0, marginTop: '3px' }} />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                    <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
-                      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {activeCategoryData.standard.included.map((inc, idx) => (
-                          <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#334155' }}>
-                            <CheckCircle2 size={18} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                            <span>{inc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <MorphingDialogClose />
-                  </MorphingDialogContent>
-                </MorphingDialogContainer>
-              </MorphingDialog>
-
-              {/* Excluded Morphing Dialog */}
               {activeCategoryData.standard.excluded.length > 0 && (
-                <MorphingDialog>
-                  <MorphingDialogTrigger>
-                    <button style={{
+                <div style={{ marginBottom: '20px' }}>
+                  <h5 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                    What's Excluded:
+                  </h5>
+                  <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.85rem' }}>
+                    {activeCategoryData.standard.excluded.map((exc, i) => (
+                      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#94A3B8' }}>
+                        <XCircle size={16} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                        <span>{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* MOBILE ONLY: INTERACTIVE ACCORDION EXPANDABLE TOGGLE */}
+            <div className="mobile-features-accordion">
+              <button
+                onClick={() => setStdIncOpen(!stdIncOpen)}
+                style={{
+                  width: '100%',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  background: '#ECFDF5',
+                  border: '1px solid #A7F3D0',
+                  color: '#047857',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  marginBottom: stdIncOpen ? '6px' : '6px',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#10B981', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                    {stdIncOpen ? '−' : '+'}
+                  </span>
+                  Included ({activeCategoryData.standard.included.length})
+                </span>
+                <ChevronDown size={14} style={{ transform: stdIncOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </button>
+
+              <AnimatePresence>
+                {stdIncOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ overflow: 'hidden', marginBottom: '8px' }}
+                  >
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                      {activeCategoryData.standard.included.map((inc, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#334155' }}>
+                          <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                          <span style={{ lineHeight: 1.35 }}>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {activeCategoryData.standard.excluded.length > 0 && (
+                <>
+                  <button
+                    onClick={() => setStdExcOpen(!stdExcOpen)}
+                    style={{
                       width: '100%',
-                      padding: '7px 8px',
+                      padding: '8px 10px',
                       borderRadius: '10px',
                       background: '#F8FAFC',
                       border: '1px solid #E2E8F0',
                       color: '#64748B',
                       fontWeight: 600,
-                      fontSize: '0.725rem',
+                      fontSize: '0.75rem',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '4px'
-                    }}>
-                      <XCircle size={13} style={{ color: '#94A3B8' }} />
+                      justifyContent: 'space-between',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#94A3B8', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                        {stdExcOpen ? '−' : '+'}
+                      </span>
                       Excluded ({activeCategoryData.standard.excluded.length})
-                    </button>
-                  </MorphingDialogTrigger>
-                  <MorphingDialogContainer>
-                    <MorphingDialogContent style={{ padding: '24px' }}>
-                      <MorphingDialogTitle style={{ color: '#64748B' }}>
-                        Standard Plan - What's Excluded
-                      </MorphingDialogTitle>
-                      <MorphingDialogSubtitle>
-                        Excluded from Standard (Available in Premium)
-                      </MorphingDialogSubtitle>
+                    </span>
+                    <ChevronDown size={14} style={{ transform: stdExcOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+                  </button>
 
-                      <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
-                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                          {activeCategoryData.standard.excluded.map((exc, idx) => (
-                            <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#64748B' }}>
-                              <XCircle size={18} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
-                              <span>{exc}</span>
+                  <AnimatePresence>
+                    {stdExcOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        style={{ overflow: 'hidden', marginTop: '6px' }}
+                      >
+                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                          {activeCategoryData.standard.excluded.map((exc, i) => (
+                            <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#64748B' }}>
+                              <XCircle size={13} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                              <span style={{ lineHeight: 1.35 }}>{exc}</span>
                             </li>
                           ))}
                         </ul>
-                      </div>
-                      <MorphingDialogClose />
-                    </MorphingDialogContent>
-                  </MorphingDialogContainer>
-                </MorphingDialog>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
               )}
-
             </div>
+
           </div>
 
           <button
             onClick={() => handleSelectPlan('standard')}
             className="btn-outline"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '8px', padding: '8px 6px', fontSize: '0.775rem', fontWeight: 700 }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '12px' }}
           >
-            Select Standard
+            Select Standard Plan
           </button>
         </div>
 
@@ -305,134 +341,154 @@ export const HousePricingCalculator: React.FC = () => {
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '16px 12px',
-            borderRadius: '18px',
+            padding: '24px',
+            borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             border: '2px solid #29C3BE',
             position: 'relative',
-            background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.05) 100%)',
-            boxShadow: '0 12px 28px rgba(41, 195, 190, 0.15)'
+            background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.04) 100%)',
+            boxShadow: '0 16px 36px rgba(41, 195, 190, 0.15)'
           }}
         >
           <div style={{
             position: 'absolute',
-            top: '-10px',
-            right: '10px',
+            top: '-12px',
+            right: '20px',
             background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
             color: '#FFFFFF',
             fontWeight: 800,
-            fontSize: '0.6rem',
-            padding: '2px 8px',
-            borderRadius: '14px',
-            letterSpacing: '0.04em',
-            boxShadow: '0 4px 10px rgba(41, 195, 190, 0.3)'
+            fontSize: '0.75rem',
+            padding: '4px 14px',
+            borderRadius: '20px',
+            letterSpacing: '0.05em',
+            boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
           }}>
             RECOMMENDED ★
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <span className="badge-tag" style={{ fontSize: '0.65rem', padding: '2px 6px' }}><Sparkles size={11} /> PREMIUM</span>
-              <span style={{ fontSize: '0.7rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <span className="badge-tag" style={{ fontSize: '0.7rem' }}><Sparkles size={12} /> PREMIUM ULTRA</span>
+              <span style={{ fontSize: '0.8rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
             </div>
 
-            <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1C2677', marginBottom: '4px' }}>
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#1C2677', marginBottom: '6px' }}>
               {activeCategoryData.premium.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '8px' }}>
-              <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#29C3BE' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '12px' }}>
+              <span style={{ fontSize: '2rem', fontWeight: 800, color: '#29C3BE' }}>
                 {activeCategoryData.premium.priceDisplay}
               </span>
               {activeCategoryData.premium.priceNumeric && (
-                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.8rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            {/* Reduced Description Text Size */}
-            <p style={{ fontSize: '0.725rem', color: '#64748B', lineHeight: 1.35, marginBottom: '10px' }}>
+            <p style={{ fontSize: '0.875rem', color: '#475569', lineHeight: 1.5, marginBottom: '16px' }}>
               {activeCategoryData.premium.description}
             </p>
 
             {/* Quick Stats Grid */}
             <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '10px',
               background: 'rgba(41, 195, 190, 0.1)',
-              padding: '8px',
-              borderRadius: '10px',
-              marginBottom: '12px',
-              fontSize: '0.725rem',
+              padding: '12px',
+              borderRadius: '12px',
+              marginBottom: '16px',
+              fontSize: '0.8rem',
               color: '#1C2677',
               fontWeight: 600
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Clock size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Clock size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.duration}</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Users size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Users size={15} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.professionals} Pros</span>
               </div>
             </div>
 
-            {/* MORPHING DIALOG BUTTON FOR PREMIUM INCLUSIONS */}
-            <div style={{ marginBottom: '12px' }}>
-              <MorphingDialog>
-                <MorphingDialogTrigger>
-                  <button style={{
-                    width: '100%',
-                    padding: '7px 8px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(135deg, rgba(41, 195, 190, 0.15) 0%, rgba(28, 38, 119, 0.08) 100%)',
-                    border: '1px solid rgba(41, 195, 190, 0.4)',
-                    color: '#1C2677',
-                    fontWeight: 700,
-                    fontSize: '0.725rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px'
-                  }}>
-                    <Sparkles size={13} style={{ color: '#29C3BE' }} />
-                    Full Inclusions ({activeCategoryData.premium.included.length})
-                  </button>
-                </MorphingDialogTrigger>
-                <MorphingDialogContainer>
-                  <MorphingDialogContent style={{ padding: '24px' }}>
-                    <MorphingDialogTitle style={{ color: '#29C3BE' }}>
-                      Premium Ultra Plan - Full Inclusions
-                    </MorphingDialogTitle>
-                    <MorphingDialogSubtitle>
-                      Everything in Standard PLUS Deep Restoration
-                    </MorphingDialogSubtitle>
-
-                    <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
-                      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {activeCategoryData.premium.included.map((inc, idx) => (
-                          <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#1B2236', fontWeight: 500 }}>
-                            <CheckCircle2 size={18} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
-                            <span>{inc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <MorphingDialogClose />
-                  </MorphingDialogContent>
-                </MorphingDialogContainer>
-              </MorphingDialog>
+            {/* DESKTOP ONLY: FULL INLINE CHECKLIST */}
+            <div className="desktop-features-list">
+              <div style={{ marginBottom: '16px' }}>
+                <h5 style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                  Everything in Standard PLUS:
+                </h5>
+                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.875rem' }}>
+                  {activeCategoryData.premium.included.map((inc, i) => (
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#1B2236', fontWeight: 500 }}>
+                      <CheckCircle2 size={16} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '3px' }} />
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+
+            {/* MOBILE ONLY: INTERACTIVE ACCORDION EXPANDABLE TOGGLE */}
+            <div className="mobile-features-accordion">
+              <button
+                onClick={() => setPremIncOpen(!premIncOpen)}
+                style={{
+                  width: '100%',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, rgba(41, 195, 190, 0.15) 0%, rgba(28, 38, 119, 0.08) 100%)',
+                  border: '1px solid rgba(41, 195, 190, 0.4)',
+                  color: '#1C2677',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '16px', height: '16px', borderRadius: '50%', background: '#29C3BE', color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800 }}>
+                    {premIncOpen ? '−' : '+'}
+                  </span>
+                  Full Inclusions ({activeCategoryData.premium.included.length})
+                </span>
+                <ChevronDown size={14} style={{ transform: premIncOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
+              </button>
+
+              <AnimatePresence>
+                {premIncOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ overflow: 'hidden', marginTop: '6px' }}
+                  >
+                    <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
+                      {activeCategoryData.premium.included.map((inc, i) => (
+                        <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#1B2236', fontWeight: 500 }}>
+                          <CheckCircle2 size={13} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
+                          <span style={{ lineHeight: 1.35 }}>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
           </div>
 
           <button
             onClick={() => handleSelectPlan('premium')}
             className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '8px', padding: '8px 6px', fontSize: '0.775rem', fontWeight: 700 }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '16px', padding: '12px' }}
           >
-            Selected ✓
+            Select Premium Plan
           </button>
         </div>
 
@@ -442,20 +498,35 @@ export const HousePricingCalculator: React.FC = () => {
         .house-plans-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 16px;
+          gap: 20px;
         }
 
         .category-scroll-bar::-webkit-scrollbar {
           display: none;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
           .house-plans-grid {
             grid-template-columns: 1fr 1fr !important;
             gap: 8px !important;
           }
           .house-card {
             padding: 14px 10px !important;
+          }
+          .desktop-features-list {
+            display: none !important;
+          }
+          .mobile-features-accordion {
+            display: block !important;
+          }
+        }
+
+        @media (min-width: 769px) {
+          .desktop-features-list {
+            display: block !important;
+          }
+          .mobile-features-accordion {
+            display: none !important;
           }
         }
       `}</style>
