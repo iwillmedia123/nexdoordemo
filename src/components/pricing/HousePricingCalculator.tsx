@@ -4,11 +4,21 @@ import {
   Users,
   Sparkles,
   CheckCircle2,
+  XCircle,
   MapPin
 } from 'lucide-react';
 import { HOUSE_CATEGORIES } from '../../data/categories';
 import type { HouseCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
+import {
+  MorphingDialog,
+  MorphingDialogTrigger,
+  MorphingDialogContainer,
+  MorphingDialogContent,
+  MorphingDialogTitle,
+  MorphingDialogSubtitle,
+  MorphingDialogClose
+} from '../core/morphing-dialog';
 
 const SERVICEABLE_LOCATIONS = [
   { id: 'Kakkanad', name: 'Kakkanad' },
@@ -117,7 +127,7 @@ export const HousePricingCalculator: React.FC = () => {
         <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#1C2677', margin: 0 }}>
           {activeCategoryData.label} House Cleaning Plans
         </h3>
-        <p style={{ color: '#64748B', fontSize: '0.875rem', margin: '4px 0 0 0' }}>
+        <p style={{ color: '#64748B', fontSize: '0.85rem', margin: '4px 0 0 0' }}>
           {activeCategoryData.description} ({activeCategoryData.sqftRange})
         </p>
       </div>
@@ -129,7 +139,7 @@ export const HousePricingCalculator: React.FC = () => {
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '18px 14px',
+            padding: '16px 12px',
             borderRadius: '18px',
             display: 'flex',
             flexDirection: 'column',
@@ -139,25 +149,26 @@ export const HousePricingCalculator: React.FC = () => {
           }}
         >
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span className="badge-secondary" style={{ fontSize: '0.675rem', padding: '2px 8px' }}>STANDARD</span>
-              <span style={{ fontSize: '0.725rem', color: '#64748B' }}>Everyday</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <span className="badge-secondary" style={{ fontSize: '0.65rem', padding: '2px 6px' }}>STANDARD</span>
+              <span style={{ fontSize: '0.7rem', color: '#64748B' }}>Everyday</span>
             </div>
 
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1B2236', marginBottom: '4px' }}>
+            <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1B2236', marginBottom: '4px' }}>
               {activeCategoryData.standard.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
-              <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#1C2677' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '8px' }}>
+              <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1C2677' }}>
                 {activeCategoryData.standard.priceDisplay}
               </span>
               {activeCategoryData.standard.priceNumeric && (
-                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.35, marginBottom: '12px' }}>
+            {/* Reduced Description Text Size */}
+            <p style={{ fontSize: '0.725rem', color: '#64748B', lineHeight: 1.35, marginBottom: '10px' }}>
               {activeCategoryData.standard.description}
             </p>
 
@@ -165,44 +176,126 @@ export const HousePricingCalculator: React.FC = () => {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '6px',
+              gap: '4px',
               background: '#F8FAFC',
-              padding: '10px',
-              borderRadius: '12px',
-              marginBottom: '14px',
-              fontSize: '0.75rem',
+              padding: '8px',
+              borderRadius: '10px',
+              marginBottom: '12px',
+              fontSize: '0.725rem',
               color: '#334155'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Clock size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
+                <Clock size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.duration}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Users size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
+                <Users size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.standard.professionals} Pros</span>
               </div>
             </div>
 
-            {/* Included Features */}
-            <div style={{ marginBottom: '12px' }}>
-              <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                WHAT'S INCLUDED:
-              </h5>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem' }}>
-                {activeCategoryData.standard.included.map((inc, i) => (
-                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#334155' }}>
-                    <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                    <span style={{ lineHeight: 1.3 }}>{inc}</span>
-                  </li>
-                ))}
-              </ul>
+            {/* MORPHING DIALOG BUTTONS FOR INCLUSIONS & EXCLUSIONS */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
+              
+              {/* Included Morphing Dialog */}
+              <MorphingDialog>
+                <MorphingDialogTrigger>
+                  <button style={{
+                    width: '100%',
+                    padding: '7px 8px',
+                    borderRadius: '10px',
+                    background: '#ECFDF5',
+                    border: '1px solid #A7F3D0',
+                    color: '#047857',
+                    fontWeight: 700,
+                    fontSize: '0.725rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px'
+                  }}>
+                    <CheckCircle2 size={13} style={{ color: '#10B981' }} />
+                    Included ({activeCategoryData.standard.included.length})
+                  </button>
+                </MorphingDialogTrigger>
+                <MorphingDialogContainer>
+                  <MorphingDialogContent style={{ padding: '24px' }}>
+                    <MorphingDialogTitle>
+                      Standard Plan - What's Included
+                    </MorphingDialogTitle>
+                    <MorphingDialogSubtitle>
+                      {activeCategoryData.label} ({activeCategoryData.sqftRange})
+                    </MorphingDialogSubtitle>
+
+                    <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
+                      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {activeCategoryData.standard.included.map((inc, idx) => (
+                          <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#334155' }}>
+                            <CheckCircle2 size={18} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                            <span>{inc}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <MorphingDialogClose />
+                  </MorphingDialogContent>
+                </MorphingDialogContainer>
+              </MorphingDialog>
+
+              {/* Excluded Morphing Dialog */}
+              {activeCategoryData.standard.excluded.length > 0 && (
+                <MorphingDialog>
+                  <MorphingDialogTrigger>
+                    <button style={{
+                      width: '100%',
+                      padding: '7px 8px',
+                      borderRadius: '10px',
+                      background: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      color: '#64748B',
+                      fontWeight: 600,
+                      fontSize: '0.725rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px'
+                    }}>
+                      <XCircle size={13} style={{ color: '#94A3B8' }} />
+                      Excluded ({activeCategoryData.standard.excluded.length})
+                    </button>
+                  </MorphingDialogTrigger>
+                  <MorphingDialogContainer>
+                    <MorphingDialogContent style={{ padding: '24px' }}>
+                      <MorphingDialogTitle style={{ color: '#64748B' }}>
+                        Standard Plan - What's Excluded
+                      </MorphingDialogTitle>
+                      <MorphingDialogSubtitle>
+                        Excluded from Standard (Available in Premium)
+                      </MorphingDialogSubtitle>
+
+                      <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
+                        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          {activeCategoryData.standard.excluded.map((exc, idx) => (
+                            <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#64748B' }}>
+                              <XCircle size={18} style={{ color: '#CBD5E1', flexShrink: 0, marginTop: '2px' }} />
+                              <span>{exc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <MorphingDialogClose />
+                    </MorphingDialogContent>
+                  </MorphingDialogContainer>
+                </MorphingDialog>
+              )}
+
             </div>
           </div>
 
           <button
             onClick={() => handleSelectPlan('standard')}
             className="btn-outline"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700 }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '8px', padding: '8px 6px', fontSize: '0.775rem', fontWeight: 700 }}
           >
             Select Standard
           </button>
@@ -212,7 +305,7 @@ export const HousePricingCalculator: React.FC = () => {
         <div
           className="glass-card calculator-card house-card"
           style={{
-            padding: '18px 14px',
+            padding: '16px 12px',
             borderRadius: '18px',
             display: 'flex',
             flexDirection: 'column',
@@ -226,11 +319,11 @@ export const HousePricingCalculator: React.FC = () => {
           <div style={{
             position: 'absolute',
             top: '-10px',
-            right: '12px',
+            right: '10px',
             background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
             color: '#FFFFFF',
             fontWeight: 800,
-            fontSize: '0.625rem',
+            fontSize: '0.6rem',
             padding: '2px 8px',
             borderRadius: '14px',
             letterSpacing: '0.04em',
@@ -240,25 +333,26 @@ export const HousePricingCalculator: React.FC = () => {
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span className="badge-tag" style={{ fontSize: '0.675rem', padding: '2px 8px' }}><Sparkles size={11} /> PREMIUM</span>
-              <span style={{ fontSize: '0.725rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <span className="badge-tag" style={{ fontSize: '0.65rem', padding: '2px 6px' }}><Sparkles size={11} /> PREMIUM</span>
+              <span style={{ fontSize: '0.7rem', color: '#29C3BE', fontWeight: 700 }}>Deep Restoration</span>
             </div>
 
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#1C2677', marginBottom: '4px' }}>
+            <h4 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#1C2677', marginBottom: '4px' }}>
               {activeCategoryData.premium.name}
             </h4>
 
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '10px' }}>
-              <span style={{ fontSize: '1.6rem', fontWeight: 800, color: '#29C3BE' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', marginBottom: '8px' }}>
+              <span style={{ fontSize: '1.5rem', fontWeight: 800, color: '#29C3BE' }}>
                 {activeCategoryData.premium.priceDisplay}
               </span>
               {activeCategoryData.premium.priceNumeric && (
-                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>/ service</span>
+                <span style={{ fontSize: '0.7rem', color: '#64748B' }}>/ service</span>
               )}
             </div>
 
-            <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.35, marginBottom: '12px' }}>
+            {/* Reduced Description Text Size */}
+            <p style={{ fontSize: '0.725rem', color: '#64748B', lineHeight: 1.35, marginBottom: '10px' }}>
               {activeCategoryData.premium.description}
             </p>
 
@@ -266,45 +360,77 @@ export const HousePricingCalculator: React.FC = () => {
             <div style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '6px',
+              gap: '4px',
               background: 'rgba(41, 195, 190, 0.1)',
-              padding: '10px',
-              borderRadius: '12px',
-              marginBottom: '14px',
-              fontSize: '0.75rem',
+              padding: '8px',
+              borderRadius: '10px',
+              marginBottom: '12px',
+              fontSize: '0.725rem',
               color: '#1C2677',
               fontWeight: 600
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Clock size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
+                <Clock size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.duration}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Users size={13} style={{ color: '#29C3BE', flexShrink: 0 }} />
+                <Users size={12} style={{ color: '#29C3BE', flexShrink: 0 }} />
                 <span>{activeCategoryData.premium.professionals} Pros</span>
               </div>
             </div>
 
-            {/* Included Features */}
+            {/* MORPHING DIALOG BUTTON FOR PREMIUM INCLUSIONS */}
             <div style={{ marginBottom: '12px' }}>
-              <h5 style={{ fontSize: '0.75rem', fontWeight: 800, color: '#1C2677', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                STANDARD PLUS:
-              </h5>
-              <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem' }}>
-                {activeCategoryData.premium.included.map((inc, i) => (
-                  <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px', color: '#1B2236', fontWeight: 500 }}>
-                    <CheckCircle2 size={13} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
-                    <span style={{ lineHeight: 1.3 }}>{inc}</span>
-                  </li>
-                ))}
-              </ul>
+              <MorphingDialog>
+                <MorphingDialogTrigger>
+                  <button style={{
+                    width: '100%',
+                    padding: '7px 8px',
+                    borderRadius: '10px',
+                    background: 'linear-gradient(135deg, rgba(41, 195, 190, 0.15) 0%, rgba(28, 38, 119, 0.08) 100%)',
+                    border: '1px solid rgba(41, 195, 190, 0.4)',
+                    color: '#1C2677',
+                    fontWeight: 700,
+                    fontSize: '0.725rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '4px'
+                  }}>
+                    <Sparkles size={13} style={{ color: '#29C3BE' }} />
+                    Full Inclusions ({activeCategoryData.premium.included.length})
+                  </button>
+                </MorphingDialogTrigger>
+                <MorphingDialogContainer>
+                  <MorphingDialogContent style={{ padding: '24px' }}>
+                    <MorphingDialogTitle style={{ color: '#29C3BE' }}>
+                      Premium Ultra Plan - Full Inclusions
+                    </MorphingDialogTitle>
+                    <MorphingDialogSubtitle>
+                      Everything in Standard PLUS Deep Restoration
+                    </MorphingDialogSubtitle>
+
+                    <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
+                      <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {activeCategoryData.premium.included.map((inc, idx) => (
+                          <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#1B2236', fontWeight: 500 }}>
+                            <CheckCircle2 size={18} style={{ color: '#29C3BE', flexShrink: 0, marginTop: '2px' }} />
+                            <span>{inc}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <MorphingDialogClose />
+                  </MorphingDialogContent>
+                </MorphingDialogContainer>
+              </MorphingDialog>
             </div>
           </div>
 
           <button
             onClick={() => handleSelectPlan('premium')}
             className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center', marginTop: '12px', padding: '8px 6px', fontSize: '0.8rem', fontWeight: 700 }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: '8px', padding: '8px 6px', fontSize: '0.775rem', fontWeight: 700 }}
           >
             Selected ✓
           </button>

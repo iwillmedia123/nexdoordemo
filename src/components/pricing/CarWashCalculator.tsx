@@ -9,6 +9,15 @@ import {
 import { VEHICLE_CATEGORIES } from '../../data/categories';
 import type { VehicleCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
+import {
+  MorphingDialog,
+  MorphingDialogTrigger,
+  MorphingDialogContainer,
+  MorphingDialogContent,
+  MorphingDialogTitle,
+  MorphingDialogSubtitle,
+  MorphingDialogClose
+} from '../core/morphing-dialog';
 
 const SERVICEABLE_LOCATIONS = [
   { id: 'Kakkanad', name: 'Kakkanad' },
@@ -137,7 +146,7 @@ export const CarWashCalculator: React.FC = () => {
               onClick={() => setSelectedPkgKey(pkgKey)}
               className="glass-card pkg-card"
               style={{
-                padding: '16px 14px',
+                padding: '16px 12px',
                 cursor: 'pointer',
                 border: isSelected ? '2px solid #29C3BE' : '1px solid #E2E8F0',
                 background: isSelected ? 'rgba(41, 195, 190, 0.06)' : '#FFFFFF',
@@ -149,7 +158,7 @@ export const CarWashCalculator: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <span style={{
                     fontSize: '0.7rem',
                     fontWeight: 800,
@@ -160,41 +169,81 @@ export const CarWashCalculator: React.FC = () => {
                     {pkg.name}
                   </span>
                   {pkgKey === 'complete' && (
-                    <span style={{ fontSize: '0.625rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
+                    <span style={{ fontSize: '0.6rem', fontWeight: 700, background: '#F59E0B', color: '#FFF', padding: '2px 6px', borderRadius: '6px' }}>
                       360° SPA
                     </span>
                   )}
                 </div>
 
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
+                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: isSelected ? '#29C3BE' : '#1C2677', marginBottom: '2px' }}>
                   ₹{pkg.price}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#64748B', marginBottom: '10px', lineHeight: 1.3 }}>
+                
+                {/* Reduced Service Description Text Size */}
+                <div style={{ fontSize: '0.725rem', color: '#64748B', marginBottom: '8px', lineHeight: 1.35 }}>
                   {pkg.tagline}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: '#475569', marginBottom: '10px', fontWeight: 600 }}>
-                  <Clock size={13} style={{ color: '#29C3BE' }} /> {pkg.duration}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.725rem', color: '#475569', marginBottom: '10px', fontWeight: 600 }}>
+                  <Clock size={12} style={{ color: '#29C3BE' }} /> {pkg.duration}
                 </div>
 
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem', color: '#334155' }}>
-                  {pkg.included.slice(0, 4).map((inc, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '5px' }}>
-                      <CheckCircle2 size={13} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
-                      <span style={{ lineHeight: 1.3 }}>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
+                {/* MORPHING DIALOG BUTTON FOR INCLUSIONS */}
+                <div style={{ marginBottom: '10px' }} onClick={(e) => e.stopPropagation()}>
+                  <MorphingDialog>
+                    <MorphingDialogTrigger>
+                      <button style={{
+                        width: '100%',
+                        padding: '6px 8px',
+                        borderRadius: '10px',
+                        background: isSelected ? '#ECFDF5' : '#F8FAFC',
+                        border: isSelected ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                        color: isSelected ? '#047857' : '#475569',
+                        fontWeight: 700,
+                        fontSize: '0.725rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '4px'
+                      }}>
+                        <CheckCircle2 size={12} style={{ color: isSelected ? '#10B981' : '#29C3BE' }} />
+                        View Features ({pkg.included.length})
+                      </button>
+                    </MorphingDialogTrigger>
+                    <MorphingDialogContainer>
+                      <MorphingDialogContent style={{ padding: '24px' }}>
+                        <MorphingDialogTitle style={{ color: isSelected ? '#29C3BE' : '#1C2677' }}>
+                          {pkg.name} - Included Features
+                        </MorphingDialogTitle>
+                        <MorphingDialogSubtitle>
+                          {activeVehicle.label} Detailing (Duration: {pkg.duration})
+                        </MorphingDialogSubtitle>
+
+                        <div style={{ marginTop: '20px', overflowY: 'auto', maxHeight: '60vh' }}>
+                          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {pkg.included.map((inc, idx) => (
+                              <li key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '0.9rem', color: '#334155' }}>
+                                <CheckCircle2 size={18} style={{ color: '#10B981', flexShrink: 0, marginTop: '2px' }} />
+                                <span>{inc}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <MorphingDialogClose />
+                      </MorphingDialogContent>
+                    </MorphingDialogContainer>
+                  </MorphingDialog>
+                </div>
               </div>
 
-              <div style={{ marginTop: '14px' }}>
+              <div>
                 <button
                   style={{
                     width: '100%',
                     padding: '8px 6px',
                     borderRadius: '10px',
                     fontWeight: 700,
-                    fontSize: '0.8rem',
+                    fontSize: '0.775rem',
                     background: isSelected ? '#29C3BE' : 'transparent',
                     color: isSelected ? '#FFFFFF' : '#1C2677',
                     border: isSelected ? 'none' : '1px solid #1C2677',
