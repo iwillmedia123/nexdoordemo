@@ -12,7 +12,7 @@ import {
   XCircle,
   ChevronDown
 } from 'lucide-react';
-import { calculateLaundryPrice } from '../../data/pricing';
+import { calculateLaundryPrice } from '../../mock/pricing';
 import type { LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
 

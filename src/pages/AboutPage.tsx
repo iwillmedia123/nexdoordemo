@@ -4,7 +4,7 @@ import {
   ShieldCheck,
   Award
 } from 'lucide-react';
-import { TEAM_MEMBERS } from '../data/team';
+import { TEAM_MEMBERS } from '../mock/team';
 
 export const AboutPage: React.FC = () => {
   return (

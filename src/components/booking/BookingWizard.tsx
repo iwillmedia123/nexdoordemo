@@ -22,8 +22,8 @@ import { RefundableBanner } from '../common/RefundableBanner';
 import { HousePricingCalculator } from '../pricing/HousePricingCalculator';
 import { CarWashCalculator } from '../pricing/CarWashCalculator';
 import { LaundryCalculator } from '../pricing/LaundryCalculator';
-import { HOUSE_CATEGORIES, VEHICLE_CATEGORIES } from '../../data/categories';
-import { calculateLaundryPrice, DEMO_BOOKING_DEPOSIT } from '../../data/pricing';
+import { HOUSE_CATEGORIES, VEHICLE_CATEGORIES } from '../../mock/categories';
+import { calculateLaundryPrice, DEMO_BOOKING_DEPOSIT } from '../../mock/pricing';
 import type { ServiceId, HouseCategoryKey, VehicleCategoryKey, LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
 
 const SERVICEABLE_LOCATIONS = [
@@ -56,9 +56,10 @@ export const BookingWizard: React.FC = () => {
   const [laundryQuality] = useState<LaundryQualityKey>((searchParams.get('quality') as LaundryQualityKey) || 'premium');
 
   // Date & Time Scheduling State
-  const initialDate = new Date(2026, 7, 3); // Default 3 August 2026
-  const [selectedDateObj, setSelectedDateObj] = useState<Date>(initialDate);
-  const [currentCalendarView, setCurrentCalendarView] = useState<Date>(new Date(2026, 7, 1)); // August 2026
+  const todayDate = new Date();
+  todayDate.setHours(0, 0, 0, 0);
+  const [selectedDateObj, setSelectedDateObj] = useState<Date>(todayDate);
+  const [currentCalendarView, setCurrentCalendarView] = useState<Date>(new Date(todayDate.getFullYear(), todayDate.getMonth(), 1));
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('11:30 AM');
 
   // Location & Address State
@@ -680,9 +681,27 @@ export const BookingWizard: React.FC = () => {
                     
                     {/* Calendar Month Selector Header */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                      <button onClick={handlePrevMonth} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', borderRadius: '8px', color: '#1C2677' }}>
-                        <ChevronLeft size={18} />
-                      </button>
+                      {(() => {
+                        const now = new Date();
+                        const isPrevMonthDisabled = calYear < now.getFullYear() || (calYear === now.getFullYear() && calMonth <= now.getMonth());
+                        return (
+                          <button
+                            disabled={isPrevMonthDisabled}
+                            onClick={isPrevMonthDisabled ? undefined : handlePrevMonth}
+                            style={{
+                              background: 'transparent',
+                              border: 'none',
+                              cursor: isPrevMonthDisabled ? 'not-allowed' : 'pointer',
+                              padding: '6px',
+                              borderRadius: '8px',
+                              color: '#1C2677',
+                              opacity: isPrevMonthDisabled ? 0.3 : 1
+                            }}
+                          >
+                            <ChevronLeft size={18} />
+                          </button>
+                        );
+                      })()}
                       <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#1C2677' }}>
                         {monthName} {calYear}
                       </span>
@@ -713,6 +732,10 @@ export const BookingWizard: React.FC = () => {
                       {Array.from({ length: daysInMonth }).map((_, i) => {
                         const dayNum = i + 1;
                         const cellDate = new Date(calYear, calMonth, dayNum);
+                        const todayZero = new Date();
+                        todayZero.setHours(0, 0, 0, 0);
+
+                        const isPastDate = cellDate.getTime() < todayZero.getTime();
                         const isSelected = selectedDateObj.getDate() === dayNum &&
                                           selectedDateObj.getMonth() === calMonth &&
                                           selectedDateObj.getFullYear() === calYear;
@@ -720,21 +743,24 @@ export const BookingWizard: React.FC = () => {
                         return (
                           <button
                             key={dayNum}
-                            onClick={() => handleDateSelect(cellDate)}
+                            disabled={isPastDate}
+                            onClick={isPastDate ? undefined : () => handleDateSelect(cellDate)}
                             style={{
                               aspectRatio: '1',
                               borderRadius: '50%',
                               border: 'none',
                               background: isSelected ? '#1C2677' : 'transparent',
-                              color: isSelected ? '#FFFFFF' : '#1B2236',
+                              color: isPastDate ? '#CBD5E1' : isSelected ? '#FFFFFF' : '#1B2236',
                               fontWeight: isSelected ? 800 : 500,
                               fontSize: '0.85rem',
-                              cursor: 'pointer',
+                              cursor: isPastDate ? 'not-allowed' : 'pointer',
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: '2px',
+                              opacity: isPastDate ? 0.35 : 1,
+                              textDecoration: isPastDate ? 'line-through' : 'none',
                               transition: 'all 0.15s'
                             }}
                           >
@@ -767,20 +793,44 @@ export const BookingWizard: React.FC = () => {
                         '07:00 PM'
                       ].map((slot) => {
                         const isSlotSelected = selectedTimeSlot.startsWith(slot) || selectedTimeSlot === slot;
+                        const now = new Date();
+                        const selectedZero = new Date(selectedDateObj);
+                        selectedZero.setHours(0, 0, 0, 0);
+                        const todayZero = new Date();
+                        todayZero.setHours(0, 0, 0, 0);
+
+                        const isToday = selectedZero.getTime() === todayZero.getTime();
+                        let isSlotPast = false;
+
+                        if (isToday) {
+                          const [timeStr, period] = slot.split(' ');
+                          const [hourStr, minStr] = timeStr.split(':');
+                          let hour = parseInt(hourStr, 10);
+                          if (period === 'PM' && hour < 12) hour += 12;
+                          if (period === 'AM' && hour === 12) hour = 0;
+                          const slotTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, parseInt(minStr, 10));
+                          if (slotTime.getTime() < now.getTime()) {
+                            isSlotPast = true;
+                          }
+                        }
+
                         return (
                           <button
                             key={slot}
-                            onClick={() => handleTimeSlotSelect(slot)}
+                            disabled={isSlotPast}
+                            onClick={isSlotPast ? undefined : () => handleTimeSlotSelect(slot)}
                             style={{
                               padding: '12px 10px',
                               borderRadius: '12px',
                               fontWeight: 700,
                               fontSize: '0.85rem',
-                              background: isSlotSelected ? '#1C2677' : '#FFFFFF',
-                              color: isSlotSelected ? '#FFFFFF' : '#1B2236',
-                              border: `1.5px solid ${isSlotSelected ? '#1C2677' : '#E2E8F0'}`,
-                              cursor: 'pointer',
-                              boxShadow: isSlotSelected ? '0 4px 12px rgba(28, 38, 119, 0.2)' : 'none',
+                              background: isSlotPast ? '#F1F5F9' : isSlotSelected ? '#1C2677' : '#FFFFFF',
+                              color: isSlotPast ? '#CBD5E1' : isSlotSelected ? '#FFFFFF' : '#1B2236',
+                              border: `1.5px solid ${isSlotPast ? '#E2E8F0' : isSlotSelected ? '#1C2677' : '#E2E8F0'}`,
+                              cursor: isSlotPast ? 'not-allowed' : 'pointer',
+                              opacity: isSlotPast ? 0.4 : 1,
+                              textDecoration: isSlotPast ? 'line-through' : 'none',
+                              boxShadow: isSlotSelected && !isSlotPast ? '0 4px 12px rgba(28, 38, 119, 0.2)' : 'none',
                               transition: 'all 0.15s',
                               textAlign: 'center'
                             }}

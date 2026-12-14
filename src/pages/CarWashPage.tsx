@@ -6,7 +6,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { CarWashCalculator } from '../components/pricing/CarWashCalculator';
-import { FEATURED_CAR_SERVICES } from '../data/services';
+import { FEATURED_CAR_SERVICES } from '../mock/services';
 import { RefundableBanner } from '../components/common/RefundableBanner';
 
 export const CarWashPage: React.FC = () => {

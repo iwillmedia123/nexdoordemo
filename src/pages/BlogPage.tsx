@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BLOG_POSTS } from '../data/blogs';
+import { BLOG_POSTS } from '../mock/blogs';
 import { BookOpen, Clock, ArrowRight } from 'lucide-react';
 
 export const BlogPage: React.FC = () => {

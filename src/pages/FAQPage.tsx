@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FAQS } from '../data/faqs';
+import { FAQS } from '../mock/faqs';
 import { ChevronDown, Search } from 'lucide-react';
 import { RefundableBanner } from '../components/common/RefundableBanner';
 

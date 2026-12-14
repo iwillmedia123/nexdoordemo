@@ -9,7 +9,7 @@ import {
   MapPin,
   ChevronDown
 } from 'lucide-react';
-import { VEHICLE_CATEGORIES } from '../../data/categories';
+import { VEHICLE_CATEGORIES } from '../../mock/categories';
 import type { VehicleCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
 
@@ -312,6 +312,7 @@ export const CarWashCalculator: React.FC<CarWashCalculatorProps> = ({
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
+                        onClick={(e) => e.stopPropagation()}
                         style={{ overflow: 'hidden', marginBottom: '8px' }}
                       >
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
@@ -362,6 +363,7 @@ export const CarWashCalculator: React.FC<CarWashCalculatorProps> = ({
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.2 }}
+                            onClick={(e) => e.stopPropagation()}
                             style={{ overflow: 'hidden', marginTop: '6px' }}
                           >
                             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>

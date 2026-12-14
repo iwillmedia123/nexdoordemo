@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CAREER_POSITIONS } from '../data/careers';
+import { CAREER_POSITIONS } from '../mock/careers';
 import { Briefcase, MapPin, CheckCircle2, ArrowRight, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 

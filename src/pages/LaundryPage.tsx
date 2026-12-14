@@ -6,8 +6,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { LaundryCalculator } from '../components/pricing/LaundryCalculator';
-import { FEATURED_LAUNDRY_SERVICES } from '../data/services';
-import { LAUNDRY_WEIGHT_TIERS } from '../data/categories';
+import { FEATURED_LAUNDRY_SERVICES } from '../mock/services';
+import { LAUNDRY_WEIGHT_TIERS } from '../mock/categories';
 import { RefundableBanner } from '../components/common/RefundableBanner';
 
 export const LaundryPage: React.FC = () => {

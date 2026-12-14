@@ -9,7 +9,7 @@ import {
   MapPin,
   ChevronDown
 } from 'lucide-react';
-import { HOUSE_CATEGORIES } from '../../data/categories';
+import { HOUSE_CATEGORIES } from '../../mock/categories';
 import type { HouseCategoryKey } from '../../types';
 import { useNavigate } from 'react-router-dom';
 
@@ -178,16 +178,38 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
         {/* Standard Plan Card */}
         <div
           className="glass-card calculator-card house-card"
+          onClick={() => handleSelectPlan('standard')}
           style={{
             padding: '20px 16px',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            border: '1px solid #E2E8F0',
-            background: '#FFFFFF'
+            border: propSelectedPlan === 'standard' ? '2px solid #29C3BE' : '1px solid #E2E8F0',
+            background: propSelectedPlan === 'standard' ? 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.04) 100%)' : '#FFFFFF',
+            boxShadow: propSelectedPlan === 'standard' ? '0 16px 36px rgba(41, 195, 190, 0.18)' : 'none',
+            position: 'relative',
+            cursor: 'pointer',
+            transition: 'all 0.25s ease'
           }}
         >
+          {propSelectedPlan === 'standard' && (
+            <div style={{
+              position: 'absolute',
+              top: '-12px',
+              right: '16px',
+              background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
+              color: '#FFFFFF',
+              fontWeight: 800,
+              fontSize: '0.675rem',
+              padding: '3px 10px',
+              borderRadius: '20px',
+              letterSpacing: '0.05em',
+              boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
+            }}>
+              SELECTED ✓
+            </div>
+          )}
           <div>
             {/* Header Badge */}
             <div className="card-header-badge" style={{ marginBottom: '8px' }}>
@@ -270,9 +292,12 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
             </div>
 
             {/* MOBILE ONLY: ACCORDION EXPANDABLE TOGGLE */}
-            <div className="mobile-features-accordion">
+            <div className="mobile-features-accordion" onClick={(e) => e.stopPropagation()}>
               <button
-                onClick={() => setStdIncOpen(!stdIncOpen)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setStdIncOpen(!stdIncOpen);
+                }}
                 style={{
                   width: '100%',
                   padding: '7px 8px',
@@ -305,6 +330,7 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
+                    onClick={(e) => e.stopPropagation()}
                     style={{ overflow: 'hidden', marginBottom: '8px' }}
                   >
                     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
@@ -322,7 +348,10 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
               {activeCategoryData.standard.excluded.length > 0 && (
                 <>
                   <button
-                    onClick={() => setStdExcOpen(!stdExcOpen)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setStdExcOpen(!stdExcOpen);
+                    }}
                     style={{
                       width: '100%',
                       padding: '7px 8px',
@@ -354,6 +383,7 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
+                        onClick={(e) => e.stopPropagation()}
                         style={{ overflow: 'hidden', marginTop: '6px' }}
                       >
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
@@ -392,33 +422,38 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
         {/* Premium Plan Card (Highlighted) */}
         <div
           className="glass-card calculator-card house-card"
+          onClick={() => handleSelectPlan('premium')}
           style={{
             padding: '20px 16px',
             borderRadius: '20px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            border: '2px solid #29C3BE',
+            border: propSelectedPlan === 'premium' ? '2px solid #29C3BE' : '1px solid #E2E8F0',
             position: 'relative',
-            background: 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.04) 100%)',
-            boxShadow: '0 16px 36px rgba(41, 195, 190, 0.15)'
+            background: propSelectedPlan === 'premium' ? 'linear-gradient(180deg, #FFFFFF 0%, rgba(41, 195, 190, 0.04) 100%)' : '#FFFFFF',
+            boxShadow: propSelectedPlan === 'premium' ? '0 16px 36px rgba(41, 195, 190, 0.18)' : 'none',
+            cursor: 'pointer',
+            transition: 'all 0.25s ease'
           }}
         >
-          <div style={{
-            position: 'absolute',
-            top: '-12px',
-            right: '16px',
-            background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
-            color: '#FFFFFF',
-            fontWeight: 800,
-            fontSize: '0.675rem',
-            padding: '3px 10px',
-            borderRadius: '20px',
-            letterSpacing: '0.05em',
-            boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
-          }}>
-            RECOMMENDED ★
-          </div>
+          {propSelectedPlan === 'premium' && (
+            <div style={{
+              position: 'absolute',
+              top: '-12px',
+              right: '16px',
+              background: 'linear-gradient(135deg, #29C3BE 0%, #1C2677 100%)',
+              color: '#FFFFFF',
+              fontWeight: 800,
+              fontSize: '0.675rem',
+              padding: '3px 10px',
+              borderRadius: '20px',
+              letterSpacing: '0.05em',
+              boxShadow: '0 4px 12px rgba(41, 195, 190, 0.4)'
+            }}>
+              RECOMMENDED ★
+            </div>
+          )}
 
           <div>
             {/* Header Badge */}
@@ -503,9 +538,12 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
             </div>
 
             {/* MOBILE ONLY: ACCORDION EXPANDABLE TOGGLES (INCLUDED & EXCLUDED) */}
-            <div className="mobile-features-accordion">
+            <div className="mobile-features-accordion" onClick={(e) => e.stopPropagation()}>
               <button
-                onClick={() => setPremIncOpen(!premIncOpen)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPremIncOpen(!premIncOpen);
+                }}
                 style={{
                   width: '100%',
                   padding: '7px 8px',
@@ -538,6 +576,7 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
+                    onClick={(e) => e.stopPropagation()}
                     style={{ overflow: 'hidden', marginBottom: '8px' }}
                   >
                     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>
@@ -555,7 +594,10 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
               {activeCategoryData.premium.excluded.length > 0 && (
                 <>
                   <button
-                    onClick={() => setPremExcOpen(!premExcOpen)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPremExcOpen(!premExcOpen);
+                    }}
                     style={{
                       width: '100%',
                       padding: '7px 8px',
@@ -587,6 +629,7 @@ export const HousePricingCalculator: React.FC<HousePricingCalculatorProps> = ({
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
+                        onClick={(e) => e.stopPropagation()}
                         style={{ overflow: 'hidden', marginTop: '6px' }}
                       >
                         <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.725rem', padding: '8px', background: '#F8FAFC', borderRadius: '8px' }}>

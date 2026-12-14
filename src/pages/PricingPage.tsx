@@ -9,7 +9,7 @@ import {
 import { HousePricingCalculator } from '../components/pricing/HousePricingCalculator';
 import { CarWashCalculator } from '../components/pricing/CarWashCalculator';
 import { LaundryCalculator } from '../components/pricing/LaundryCalculator';
-import { PLAN_COMPARISON_MATRIX } from '../data/plans';
+import { PLAN_COMPARISON_MATRIX } from '../mock/plans';
 import { RefundableBanner } from '../components/common/RefundableBanner';
 
 export const PricingPage: React.FC = () => {

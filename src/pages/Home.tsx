@@ -1,6 +1,57 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+
+interface AnimatedCounterProps {
+  end: number;
+  duration?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+}
+
+const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
+  end,
+  duration = 2,
+  decimals = 0,
+  prefix = '',
+  suffix = ''
+}) => {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const [count, setCount] = useState(0);
+
+  React.useEffect(() => {
+    if (!isInView) return;
+
+    let startTime: number | null = null;
+    let animationFrameId: number;
+
+    const step = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
+      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      setCount(easeProgress * end);
+
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(step);
+      }
+    };
+
+    animationFrameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isInView, end, duration]);
+
+  const formatted = decimals > 0
+    ? count.toFixed(decimals)
+    : Math.floor(count).toLocaleString('en-US');
+
+  return (
+    <span ref={ref}>
+      {prefix}{formatted}{suffix}
+    </span>
+  );
+};
 import {
   Sparkles,
   Home as HomeIcon,
@@ -12,9 +63,9 @@ import {
   ChevronDown
 } from 'lucide-react';
 
-import { PRIMARY_SERVICE_AREAS, COMING_SOON_AREAS } from '../data/serviceAreas';
-import { TESTIMONIALS } from '../data/testimonials';
-import { FAQS } from '../data/faqs';
+import { PRIMARY_SERVICE_AREAS, COMING_SOON_AREAS } from '../mock/serviceAreas';
+import { TESTIMONIALS } from '../mock/testimonials';
+import { FAQS } from '../mock/faqs';
 import { HousePricingCalculator } from '../components/pricing/HousePricingCalculator';
 import { BeforeAfterSlider } from '../components/common/BeforeAfterSlider';
 import { ScrollTransformationHero } from '../components/home/ScrollTransformationHero';
@@ -115,21 +166,27 @@ export const Home: React.FC = () => {
               }}
             >
               <div>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1C2677' }}>15,000+</div>
+                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1C2677' }}>
+                  <AnimatedCounter end={15000} suffix="+" />
+                </div>
                 <div style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>Cleaned Homes & Cars</div>
               </div>
               <div>
                 <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#29C3BE', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                  4.9 <Star size={20} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
+                  <AnimatedCounter end={4.9} decimals={1} /> <Star size={20} style={{ fill: '#F59E0B', color: '#F59E0B' }} />
                 </div>
                 <div style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>Customer Rating</div>
               </div>
               <div>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1C2677' }}>3 Primary</div>
+                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1C2677' }}>
+                  <AnimatedCounter end={3} suffix=" Primary" />
+                </div>
                 <div style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>Kochi Service Hubs</div>
               </div>
               <div>
-                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981' }}>100%</div>
+                <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#10B981' }}>
+                  <AnimatedCounter end={100} suffix="%" />
+                </div>
                 <div style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 500 }}>Eco-Friendly Chemicals</div>
               </div>
             </motion.div>

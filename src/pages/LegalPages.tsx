@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck, FileText, RefreshCw, XCircle } from 'lucide-react';
-import { REFUNDABLE_DEPOSIT_NOTICE } from '../data/pricing';
+import { REFUNDABLE_DEPOSIT_NOTICE } from '../mock/pricing';
 
 export const PrivacyPolicyPage: React.FC = () => (
   <div className="section-padding">

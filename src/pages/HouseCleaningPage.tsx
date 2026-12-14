@@ -8,7 +8,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { HousePricingCalculator } from '../components/pricing/HousePricingCalculator';
-import { FEATURED_HOUSE_SERVICES } from '../data/services';
+import { FEATURED_HOUSE_SERVICES } from '../mock/services';
 import { RefundableBanner } from '../components/common/RefundableBanner';
 
 export const HouseCleaningPage: React.FC = () => {

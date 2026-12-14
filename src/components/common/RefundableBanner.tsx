@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { REFUNDABLE_DEPOSIT_NOTICE } from '../../data/pricing';
+import { REFUNDABLE_DEPOSIT_NOTICE } from '../../mock/pricing';
 
 interface Props {
   variant?: 'compact' | 'full';

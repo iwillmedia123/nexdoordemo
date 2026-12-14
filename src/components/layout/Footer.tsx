@@ -9,7 +9,7 @@ import {
   ArrowRight,
   Heart
 } from 'lucide-react';
-import { REFUNDABLE_DEPOSIT_NOTICE } from '../../data/pricing';
+import { REFUNDABLE_DEPOSIT_NOTICE } from '../../mock/pricing';
 
 export const Footer: React.FC = () => {
   return (
