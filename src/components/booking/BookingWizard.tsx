@@ -24,6 +24,7 @@ import { CarWashCalculator } from '../pricing/CarWashCalculator';
 import { LaundryCalculator } from '../pricing/LaundryCalculator';
 import { HOUSE_CATEGORIES, VEHICLE_CATEGORIES } from '../../mock/categories';
 import { calculateLaundryPrice, DEMO_BOOKING_DEPOSIT } from '../../mock/pricing';
+import { supabase } from '../../infrastructure/supabase/supabaseClient';
 import type { ServiceId, HouseCategoryKey, VehicleCategoryKey, LaundryPackageKey, LaundrySpeedKey, LaundryQualityKey } from '../../types';
 
 const SERVICEABLE_LOCATIONS = [
@@ -67,8 +68,11 @@ export const BookingWizard: React.FC = () => {
   const [pincode, setPincode] = useState<string>('682030');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [addressLine, setAddressLine] = useState('');
   const [customRequirements, setCustomRequirements] = useState('');
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Booking completion state
   const [isSuccess, setIsSuccess] = useState(false);
@@ -155,7 +159,97 @@ export const BookingWizard: React.FC = () => {
   const isCustomHouse = serviceId === 'house-cleaning' && (houseCategory === 'custom' || houseCategory === 'villa');
   const laundryCalcDetails = calculateLaundryPrice(laundryWeight, laundryPackage, laundrySpeed, laundryQuality);
 
-  const handlePayDemoDeposit = () => {
+  const validateContactStep = (): boolean => {
+    const trimmedEmail = email.trim();
+    if (!fullName.trim()) {
+      setStepError('Please enter your full name.');
+      return false;
+    }
+    if (!phone.trim()) {
+      setStepError('Please enter your phone number.');
+      return false;
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setStepError('Please enter a valid email address so we can send your booking confirmation and receipt.');
+      return false;
+    }
+    if (!addressLine.trim()) {
+      setStepError('Please enter your street / flat / building address.');
+      return false;
+    }
+    setStepError(null);
+    return true;
+  };
+
+  const handleContinueStep = () => {
+    if (step === 5 && !validateContactStep()) {
+      return;
+    }
+    setStepError(null);
+    setStep(step + 1);
+  };
+
+  const handlePayDemoDeposit = async () => {
+    if (!validateContactStep()) {
+      setStep(5);
+      return;
+    }
+
+    setIsSubmitting(true);
+    const randomRef = 'NEX-' + Math.floor(100000 + Math.random() * 900000);
+    const isoDate = `${selectedDateObj.getFullYear()}-${String(selectedDateObj.getMonth() + 1).padStart(2, '0')}-${String(selectedDateObj.getDate()).padStart(2, '0')}`;
+    const serviceDisplayName =
+      serviceId === 'house-cleaning'
+        ? `House Cleaning (${houseCategory.toUpperCase()})`
+        : serviceId === 'car-wash'
+        ? `Car Wash (${vehicleCategory.toUpperCase()})`
+        : `Doorstep Laundry (${laundryWeight}kg - ${laundryPackage})`;
+    const categoryOrPackage =
+      serviceId === 'house-cleaning'
+        ? `${houseCategory} / ${housePlan}`
+        : serviceId === 'car-wash'
+        ? `${vehicleCategory} / ${carPackage}`
+        : `${laundryWeight}kg ${laundryPackage} (${laundrySpeed}, ${laundryQuality})`;
+
+    try {
+      if (supabase) {
+        const { error: insertError } = await supabase.from('bookings').insert({
+          id: `bk_${Date.now()}`,
+          reference_id: randomRef,
+          service_id: serviceId,
+          service_name: serviceDisplayName,
+          category_key: serviceId === 'house-cleaning' ? houseCategory : serviceId === 'car-wash' ? vehicleCategory : null,
+          package_key: serviceId === 'car-wash' ? carPackage : serviceId === 'laundry' ? laundryPackage : null,
+          plan_type: serviceId === 'house-cleaning' ? housePlan : null,
+          category_or_package: categoryOrPackage,
+          laundry_weight: serviceId === 'laundry' ? laundryWeight : null,
+          laundry_package: serviceId === 'laundry' ? laundryPackage : null,
+          selected_date: isoDate,
+          selected_time_slot: selectedTimeSlot,
+          customer_name: fullName.trim(),
+          customer_phone: phone.trim(),
+          customer_email: email.trim().toLowerCase(),
+          address: addressLine.trim(),
+          area,
+          pincode,
+          estimated_total: isCustomHouse ? 0 : estimatedTotal,
+          deposit_amount: DEMO_BOOKING_DEPOSIT,
+          status: 'pending',
+          assigned_technician: 'Unassigned',
+          assigned_staff: 'Unassigned',
+          notes: customRequirements.trim() || null,
+        });
+
+        if (insertError) {
+          console.error('Supabase booking insert failed:', insertError.message);
+        }
+      }
+    } catch (err) {
+      console.error('Unexpected error persisting booking:', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+
     // Trigger celebration confetti
     confetti({
       particleCount: 100,
@@ -163,7 +257,6 @@ export const BookingWizard: React.FC = () => {
       origin: { y: 0.6 }
     });
 
-    const randomRef = 'NEX-' + Math.floor(100000 + Math.random() * 900000);
     setBookingRef(randomRef);
     setIsSuccess(true);
   };
@@ -219,6 +312,12 @@ export const BookingWizard: React.FC = () => {
         </h2>
         <p style={{ fontSize: '1rem', color: '#64748B', marginBottom: '24px' }}>
           Your service has been scheduled successfully with NEXDOOR Cleaning Solutions.
+          {email.trim() && (
+            <>
+              {' '}A confirmation email and booking updates will be sent to{' '}
+              <strong style={{ color: '#1C2677' }}>{email.trim()}</strong>.
+            </>
+          )}
         </p>
 
         <div style={{
@@ -932,6 +1031,13 @@ export const BookingWizard: React.FC = () => {
                   </div>
                 )}
 
+                {stepError && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: '12px', padding: '12px 14px', fontSize: '0.85rem', fontWeight: 600, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                    <span>{stepError}</span>
+                  </div>
+                )}
+
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
                     <label style={{ fontSize: '0.85rem', fontWeight: 700, display: 'block', marginBottom: '6px' }}>Full Name *</label>
@@ -950,7 +1056,25 @@ export const BookingWizard: React.FC = () => {
                       type="tel"
                       placeholder="e.g. +91 98765 43210"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (stepError) setStepError(null);
+                      }}
+                      style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0' }}
+                    />
+                  </div>
+
+                  <div style={{ gridColumn: 'span 2' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 700, display: 'block', marginBottom: '6px' }}>Email Address *</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="e.g. anand@gmail.com (for booking confirmation, crew updates & receipt)"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (stepError) setStepError(null);
+                      }}
                       style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #E2E8F0' }}
                     />
                   </div>
@@ -1072,6 +1196,16 @@ export const BookingWizard: React.FC = () => {
                     </strong>
                   </div>
 
+                  {/* Row 3b: Confirmation Email */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', padding: '10px 0', borderBottom: '1px solid #E2E8F0' }}>
+                    <span style={{ color: '#64748B', fontSize: '0.85rem', fontWeight: 600, minWidth: '120px', flexShrink: 0 }}>
+                      Confirmation Email:
+                    </span>
+                    <strong style={{ color: '#1B2236', fontSize: '0.875rem', fontWeight: 700, textAlign: 'right', wordBreak: 'break-all' }}>
+                      {email.trim()}
+                    </strong>
+                  </div>
+
                   {customRequirements && (
                     <div style={{ margin: '10px 0', background: 'rgba(41, 195, 190, 0.1)', padding: '12px', borderRadius: '12px' }}>
                       <span style={{ fontWeight: 700, color: '#1C2677', display: 'block', fontSize: '0.825rem' }}>Your Customised Instructions:</span>
@@ -1116,8 +1250,15 @@ export const BookingWizard: React.FC = () => {
                   <RefundableBanner variant="full" />
                 </div>
 
-                <button onClick={handlePayDemoDeposit} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '16px', fontSize: '1.1rem' }}>
-                  Pay ₹{DEMO_BOOKING_DEPOSIT} Deposit & Confirm Booking (Demo) <CreditCard size={20} />
+                <button
+                  onClick={() => {
+                    void handlePayDemoDeposit();
+                  }}
+                  disabled={isSubmitting}
+                  className="btn-primary"
+                  style={{ width: '100%', justifyContent: 'center', padding: '16px', fontSize: '1.1rem', opacity: isSubmitting ? 0.7 : 1 }}
+                >
+                  {isSubmitting ? 'Confirming Booking...' : `Pay ₹${DEMO_BOOKING_DEPOSIT} Deposit & Confirm Booking (Demo)`} <CreditCard size={20} />
                 </button>
               </div>
             )}
@@ -1133,7 +1274,7 @@ export const BookingWizard: React.FC = () => {
           ) : <div />}
 
           {step < 6 && (
-            <button onClick={() => setStep(step + 1)} className="btn-primary">
+            <button onClick={handleContinueStep} className="btn-primary">
               Continue to Step {step + 1} <ArrowRight size={16} />
             </button>
           )}
